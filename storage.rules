@@ -1,0 +1,46 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Default deny
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isValidImage() {
+      return request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|webp|avif)');
+    }
+
+    // Public station photography uploaded by verified station owners/admins
+    match /stations/{stationId}/{ownerUid}/{fileName} {
+      allow read: if true;
+      allow write: if isSignedIn()
+        && request.auth.uid == ownerUid
+        && fileName.size() <= 128
+        && isValidImage();
+    }
+
+    // User profile avatars (owner-only write, signed-in read)
+    match /users/{userId}/avatar/{fileName} {
+      allow read: if request.auth != null;
+      allow write: if isSignedIn()
+        && request.auth.uid == userId
+        && fileName.size() <= 128
+        && isValidImage();
+    }
+
+    // Private station compliance documentation (owner/admin only)
+    match /station-docs/{stationId}/{ownerUid}/{fileName} {
+      allow read: if isSignedIn() && request.auth.uid == ownerUid;
+      allow write: if isSignedIn()
+        && request.auth.uid == ownerUid
+        && request.resource.size <= 10 * 1024 * 1024
+        && request.resource.contentType == 'application/pdf';
+    }
+  }
+}

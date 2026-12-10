@@ -1,0 +1,6 @@
+{
+  "name": "VOLTERRA",
+  "description": "Powering every journey. An intelligent EV Charging Network Platform for drivers, station owners, network operators, and administrators.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

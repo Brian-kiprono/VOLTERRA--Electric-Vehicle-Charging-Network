@@ -1,0 +1,501 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Authenticated user account and server-verified role record (PII isolated).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "minLength": 3, "maxLength": 254 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "role": { "type": "string", "enum": ["driver", "owner", "operator", "admin"] },
+        "status": { "type": "string", "enum": ["active", "suspended"] },
+        "photoUrl": { "type": "string", "maxLength": 512 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "status", "createdAt", "updatedAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User regional preferences and notification settings.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "preferredCurrency": { "type": "string", "enum": ["KES", "USD", "EUR", "GBP"] },
+        "distanceUnit": { "type": "string", "enum": ["km", "mi"] },
+        "phoneNumber": { "type": "string", "maxLength": 32 },
+        "notifyReservations": { "type": "boolean" },
+        "notifySessions": { "type": "boolean" },
+        "notifyPayments": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "preferredCurrency", "distanceUnit", "notifyReservations", "notifySessions", "notifyPayments", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted administrator grant record.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "minLength": 3, "maxLength": 254 },
+        "grantedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "grantedAt"]
+    },
+    "Vehicle": {
+      "title": "Vehicle",
+      "description": "Driver electric vehicle specifications and connector compatibility.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "nickname": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "manufacturer": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "model": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "modelYear": { "type": "number" },
+        "batteryCapacityKwh": { "type": "number" },
+        "batteryChemistry": { "type": "string", "maxLength": 40 },
+        "connectors": { "type": "array" },
+        "maxAcKw": { "type": "number" },
+        "maxDcKw": { "type": "number" },
+        "consumptionKwhPer100km": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "nickname", "manufacturer", "model", "modelYear", "batteryCapacityKwh", "connectors", "maxAcKw", "maxDcKw", "consumptionKwhPer100km", "createdAt", "updatedAt"]
+    },
+    "ChargingNetwork": {
+      "title": "ChargingNetwork",
+      "description": "Charging network brand or eMSP/CPO partner.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "ocpiPartyId": { "type": "string", "maxLength": 12 },
+        "countryCode": { "type": "string", "maxLength": 4 },
+        "dataSource": { "type": "string", "enum": ["live", "verified_imported", "demonstration"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "countryCode", "dataSource", "createdAt"]
+    },
+    "OperatorOrganization": {
+      "title": "OperatorOrganization",
+      "description": "Station owner or network operator organization.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "contactEmail": { "type": "string", "minLength": 3, "maxLength": 254 },
+        "country": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "verificationStatus": { "type": "string", "enum": ["pending", "verified", "suspended"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "ownerUid", "contactEmail", "country", "verificationStatus", "createdAt", "updatedAt"]
+    },
+    "ChargingStation": {
+      "title": "ChargingStation",
+      "description": "Public or semi-public EV charging station location.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "operatorName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "networkId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "address": { "type": "string", "minLength": 3, "maxLength": 200 },
+        "city": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "country": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "status": { "type": "string", "enum": ["available", "occupied", "out_of_service", "temporarily_unavailable", "unknown"] },
+        "approvalStatus": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "dataSource": { "type": "string", "enum": ["live", "verified_imported", "demonstration"] },
+        "availabilityFreshness": { "type": "string", "enum": ["live_verified", "recently_reported", "unknown", "demonstration"] },
+        "operatingHours": { "type": "string", "maxLength": 80 },
+        "is24Hours": { "type": "boolean" },
+        "supportsReservations": { "type": "boolean" },
+        "maxPowerKw": { "type": "number" },
+        "totalConnectors": { "type": "number" },
+        "availableConnectors": { "type": "number" },
+        "pricePerKwh": { "type": "number" },
+        "currency": { "type": "string", "enum": ["KES", "USD", "EUR", "GBP"] },
+        "idleFeePerMin": { "type": "number" },
+        "amenities": { "type": "array" },
+        "connectorTypes": { "type": "array" },
+        "paymentMethods": { "type": "array" },
+        "accessibilityFeatures": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "ownerUid", "operatorName", "networkId", "address", "city", "country", "latitude", "longitude", "status", "approvalStatus", "dataSource", "availabilityFreshness", "is24Hours", "supportsReservations", "maxPowerKw", "totalConnectors", "availableConnectors", "pricePerKwh", "currency", "createdAt", "updatedAt"]
+    },
+    "Evse": {
+      "title": "Evse",
+      "description": "Electric Vehicle Supply Equipment unit at a station.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "stationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "evseIdStandard": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "hardwareVendor": { "type": "string", "maxLength": 64 },
+        "ocppChargePointId": { "type": "string", "maxLength": 64 },
+        "status": { "type": "string", "enum": ["available", "occupied", "out_of_service", "unknown"] },
+        "dataSource": { "type": "string", "enum": ["live", "verified_imported", "demonstration"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "stationId", "ownerUid", "evseIdStandard", "status", "dataSource", "updatedAt"]
+    },
+    "Connector": {
+      "title": "Connector",
+      "description": "Physical charging connector on an EVSE.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "stationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "evseId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "standard": { "type": "string", "enum": ["CCS1", "CCS2", "CHAdeMO", "Type 1", "Type 2", "NACS", "GB/T"] },
+        "powerType": { "type": "string", "enum": ["AC", "DC"] },
+        "maxPowerKw": { "type": "number" },
+        "status": { "type": "string", "enum": ["available", "occupied", "out_of_service", "unknown"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "stationId", "evseId", "ownerUid", "standard", "powerType", "maxPowerKw", "status", "updatedAt"]
+    },
+    "Tariff": {
+      "title": "Tariff",
+      "description": "Energy and time-based charging tariff.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "stationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "currency": { "type": "string", "enum": ["KES", "USD", "EUR", "GBP"] },
+        "pricePerKwh": { "type": "number" },
+        "connectionFee": { "type": "number" },
+        "idleFeePerMin": { "type": "number" },
+        "active": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "stationId", "ownerUid", "name", "currency", "pricePerKwh", "connectionFee", "idleFeePerMin", "active", "updatedAt"]
+    },
+    "AvailabilitySnapshot": {
+      "title": "AvailabilitySnapshot",
+      "description": "Point-in-time station availability snapshot.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "stationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "availableCount": { "type": "number" },
+        "occupiedCount": { "type": "number" },
+        "outOfServiceCount": { "type": "number" },
+        "dataSource": { "type": "string", "enum": ["live", "verified_imported", "demonstration"] },
+        "recordedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "stationId", "availableCount", "occupiedCount", "outOfServiceCount", "dataSource", "recordedAt"]
+    },
+    "Reservation": {
+      "title": "Reservation",
+      "description": "Connector reservation created by an authenticated driver.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "stationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "stationName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "connectorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "connectorStandard": { "type": "string", "maxLength": 32 },
+        "startTime": { "type": "string", "maxLength": 48 },
+        "endTime": { "type": "string", "maxLength": 48 },
+        "reservationFee": { "type": "number" },
+        "currency": { "type": "string", "enum": ["KES", "USD", "EUR", "GBP"] },
+        "status": { "type": "string", "enum": ["confirmed", "active", "completed", "cancelled", "expired"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "stationId", "stationName", "connectorId", "connectorStandard", "startTime", "endTime", "reservationFee", "currency", "status", "createdAt", "updatedAt"]
+    },
+    "ChargingSession": {
+      "title": "ChargingSession",
+      "description": "Driver charging session with explicit simulation flag when simulated.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "stationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "stationName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "connectorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "connectorStandard": { "type": "string", "maxLength": 32 },
+        "status": { "type": "string", "enum": ["pending", "starting", "active", "paused", "finishing", "completed", "failed", "cancelled"] },
+        "isSimulation": { "type": "boolean" },
+        "energyDeliveredKwh": { "type": "number" },
+        "currentPowerKw": { "type": "number" },
+        "estimatedCost": { "type": "number" },
+        "currency": { "type": "string", "enum": ["KES", "USD", "EUR", "GBP"] },
+        "startSoc": { "type": "number" },
+        "targetSoc": { "type": "number" },
+        "currentSoc": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "stationId", "stationName", "connectorId", "connectorStandard", "status", "isSimulation", "energyDeliveredKwh", "currentPowerKw", "estimatedCost", "currency", "createdAt", "updatedAt"]
+    },
+    "ChargingTransaction": {
+      "title": "ChargingTransaction",
+      "description": "Finalized charging charge detail record (CDR).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sessionId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "stationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "energyKwh": { "type": "number" },
+        "totalAmount": { "type": "number" },
+        "currency": { "type": "string", "enum": ["KES", "USD", "EUR", "GBP"] },
+        "paymentStatus": { "type": "string", "enum": ["pending", "paid", "failed", "refunded", "demo"] },
+        "isSimulation": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "sessionId", "userId", "stationId", "energyKwh", "totalAmount", "currency", "paymentStatus", "isSimulation", "createdAt"]
+    },
+    "PaymentRecord": {
+      "title": "PaymentRecord",
+      "description": "Payment intent or demonstration billing record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sessionId": { "type": "string", "maxLength": 128 },
+        "provider": { "type": "string", "enum": ["mpesa", "stripe", "demo"] },
+        "amount": { "type": "number" },
+        "currency": { "type": "string", "enum": ["KES", "USD", "EUR", "GBP"] },
+        "status": { "type": "string", "enum": ["pending", "succeeded", "failed", "refunded", "demo_completed"] },
+        "idempotencyKey": { "type": "string", "minLength": 4, "maxLength": 128 },
+        "isSimulation": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "provider", "amount", "currency", "status", "idempotencyKey", "isSimulation", "createdAt", "updatedAt"]
+    },
+    "PaymentEvent": {
+      "title": "PaymentEvent",
+      "description": "Server-verified webhook or payment state transition event.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "paymentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "provider": { "type": "string", "enum": ["mpesa", "stripe", "demo"] },
+        "eventType": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "verified": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "paymentId", "provider", "eventType", "verified", "createdAt"]
+    },
+    "SavedStation": {
+      "title": "SavedStation",
+      "description": "User favorite charging station reference.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "stationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "stationName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "city": { "type": "string", "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "stationId", "stationName", "createdAt"]
+    },
+    "SavedJourney": {
+      "title": "SavedJourney",
+      "description": "Saved EV journey plan for repeat trips.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "originLabel": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "destinationLabel": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "originLat": { "type": "number" },
+        "originLng": { "type": "number" },
+        "destLat": { "type": "number" },
+        "destLng": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "name", "originLabel", "destinationLabel", "originLat", "originLng", "destLat", "destLng", "createdAt"]
+    },
+    "NotificationItem": {
+      "title": "NotificationItem",
+      "description": "In-app user notification.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["reservation", "session", "payment", "station", "account"] },
+        "title": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "body": { "type": "string", "minLength": 2, "maxLength": 400 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "type", "title", "body", "read", "createdAt"]
+    },
+    "StationReport": {
+      "title": "StationReport",
+      "description": "Driver-submitted issue report for a charging station.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reporterUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "stationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "stationName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "category": { "type": "string", "enum": ["broken_connector", "incorrect_pricing", "incorrect_info", "access_issue", "missing_amenity"] },
+        "description": { "type": "string", "minLength": 5, "maxLength": 600 },
+        "status": { "type": "string", "enum": ["open", "in_review", "resolved", "dismissed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "reporterUid", "stationId", "stationName", "category", "description", "status", "createdAt", "updatedAt"]
+    },
+    "IntegrationConfiguration": {
+      "title": "IntegrationConfiguration",
+      "description": "External adapter configuration and health status (no secrets stored).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "providerName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "category": { "type": "string", "enum": ["maps", "routing", "payments", "ocpi", "ocpp", "notifications", "email"] },
+        "mode": { "type": "string", "enum": ["unconfigured", "sandbox", "production"] },
+        "healthStatus": { "type": "string", "enum": ["ready", "awaiting_credentials", "degraded"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "providerName", "category", "mode", "healthStatus", "updatedAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable administrative and security audit trail.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "action": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "targetCollection": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "targetId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "summary": { "type": "string", "minLength": 2, "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "actorUid", "action", "targetCollection", "targetId", "summary", "createdAt"]
+    },
+    "PlatformSetting": {
+      "title": "PlatformSetting",
+      "description": "Global platform configuration record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "defaultCurrency": { "type": "string", "enum": ["KES", "USD", "EUR", "GBP"] },
+        "defaultRegion": { "type": "string", "minLength": 2, "maxLength": 32 },
+        "allowDemoSimulation": { "type": "boolean" },
+        "maintenanceMode": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "defaultCurrency", "defaultRegion", "allowDemoSimulation", "maintenanceMode", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "Private user account documents and role metadata."
+    },
+    "/userProfiles/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user regional and notification preferences."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Trusted administrator access list."
+    },
+    "/vehicles/{vehicleId}": {
+      "schema": { "$ref": "#/entities/Vehicle" },
+      "description": "Driver registered electric vehicles."
+    },
+    "/chargingNetworks/{networkId}": {
+      "schema": { "$ref": "#/entities/ChargingNetwork" },
+      "description": "Charging network operators and partner brands."
+    },
+    "/operatorOrganizations/{orgId}": {
+      "schema": { "$ref": "#/entities/OperatorOrganization" },
+      "description": "Station owner and operator organizations."
+    },
+    "/stations/{stationId}": {
+      "schema": { "$ref": "#/entities/ChargingStation" },
+      "description": "EV charging station directory and metadata."
+    },
+    "/evses/{evseId}": {
+      "schema": { "$ref": "#/entities/Evse" },
+      "description": "EVSE hardware units belonging to stations."
+    },
+    "/connectors/{connectorId}": {
+      "schema": { "$ref": "#/entities/Connector" },
+      "description": "Charging connectors belonging to EVSEs."
+    },
+    "/tariffs/{tariffId}": {
+      "schema": { "$ref": "#/entities/Tariff" },
+      "description": "Tariff pricing rules per station."
+    },
+    "/availabilitySnapshots/{snapshotId}": {
+      "schema": { "$ref": "#/entities/AvailabilitySnapshot" },
+      "description": "Timestamped availability state snapshots."
+    },
+    "/reservations/{reservationId}": {
+      "schema": { "$ref": "#/entities/Reservation" },
+      "description": "Connector reservations owned by drivers."
+    },
+    "/chargingSessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/ChargingSession" },
+      "description": "Active and historical charging sessions."
+    },
+    "/chargingTransactions/{txId}": {
+      "schema": { "$ref": "#/entities/ChargingTransaction" },
+      "description": "Finalized charging charge detail records."
+    },
+    "/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/PaymentRecord" },
+      "description": "Payment intents and billing records."
+    },
+    "/paymentEvents/{eventId}": {
+      "schema": { "$ref": "#/entities/PaymentEvent" },
+      "description": "Server-verified payment webhook events."
+    },
+    "/savedStations/{savedId}": {
+      "schema": { "$ref": "#/entities/SavedStation" },
+      "description": "Driver favorite stations."
+    },
+    "/savedJourneys/{journeyId}": {
+      "schema": { "$ref": "#/entities/SavedJourney" },
+      "description": "Driver saved EV routes."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/NotificationItem" },
+      "description": "In-app notifications for a specific user."
+    },
+    "/stationReports/{reportId}": {
+      "schema": { "$ref": "#/entities/StationReport" },
+      "description": "Driver-submitted station issue reports."
+    },
+    "/integrationConfigurations/{configId}": {
+      "schema": { "$ref": "#/entities/IntegrationConfiguration" },
+      "description": "Integration adapter status metadata."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable administrative and security audit trail."
+    },
+    "/platformSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/PlatformSetting" },
+      "description": "Platform-wide public regional settings."
+    }
+  }
+}

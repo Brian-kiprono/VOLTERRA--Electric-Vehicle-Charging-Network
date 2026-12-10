@@ -1,0 +1,839 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Global Hardened Primitives
+    // -------------------------------------------------------------------------
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        request.auth.token.email == 'chleij69@gmail.com'
+      );
+    }
+
+    function isOperator() {
+      return isVerified() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in ['operator', 'admin'] &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.status == 'active';
+    }
+
+    function isValidCurrency(c) {
+      return c is string && c in ['KES', 'USD', 'EUR', 'GBP'];
+    }
+
+    function isValidDataSource(ds) {
+      return ds is string && ds in ['live', 'verified_imported', 'demonstration'];
+    }
+
+    function isValidStringList(arr, maxLen) {
+      return arr is list && arr.size() <= maxLen && (arr.size() == 0 || (arr[0] is string && arr[0].size() <= 64));
+    }
+
+    // -------------------------------------------------------------------------
+    // Entity Validation Blueprints (No existing() or diff() inside helpers)
+    // -------------------------------------------------------------------------
+    function isValidUserAccount(data) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'role', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'displayName', 'role', 'status', 'photoUrl', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 254
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100
+        && data.role in ['driver', 'owner', 'operator', 'admin']
+        && data.status in ['active', 'suspended']
+        && (!('photoUrl' in data) || (data.photoUrl is string && data.photoUrl.size() <= 512))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'preferredCurrency', 'distanceUnit', 'notifyReservations', 'notifySessions', 'notifyPayments', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'preferredCurrency', 'distanceUnit', 'phoneNumber', 'notifyReservations', 'notifySessions', 'notifyPayments', 'updatedAt'])
+        && isValidId(data.uid)
+        && isValidCurrency(data.preferredCurrency)
+        && data.distanceUnit in ['km', 'mi']
+        && (!('phoneNumber' in data) || (data.phoneNumber is string && data.phoneNumber.size() <= 32))
+        && data.notifyReservations is bool
+        && data.notifySessions is bool
+        && data.notifyPayments is bool
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAdminRecord(data) {
+      return data.keys().hasAll(['uid', 'email', 'grantedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'grantedAt'])
+        && isValidId(data.uid)
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 254
+        && data.grantedAt is timestamp;
+    }
+
+    function isValidVehicle(data) {
+      return data.keys().hasAll(['id', 'ownerId', 'nickname', 'manufacturer', 'model', 'modelYear', 'batteryCapacityKwh', 'connectors', 'maxAcKw', 'maxDcKw', 'consumptionKwhPer100km', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'nickname', 'manufacturer', 'model', 'modelYear', 'batteryCapacityKwh', 'batteryChemistry', 'connectors', 'maxAcKw', 'maxDcKw', 'consumptionKwhPer100km', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && isValidId(data.ownerId)
+        && data.nickname is string && data.nickname.size() >= 1 && data.nickname.size() <= 80
+        && data.manufacturer is string && data.manufacturer.size() >= 1 && data.manufacturer.size() <= 60
+        && data.model is string && data.model.size() >= 1 && data.model.size() <= 80
+        && data.modelYear is number && data.modelYear >= 2008 && data.modelYear <= 2035
+        && data.batteryCapacityKwh is number && data.batteryCapacityKwh > 1 && data.batteryCapacityKwh <= 300
+        && (!('batteryChemistry' in data) || (data.batteryChemistry is string && data.batteryChemistry.size() <= 40))
+        && isValidStringList(data.connectors, 7) && data.connectors.size() >= 1
+        && data.maxAcKw is number && data.maxAcKw >= 0 && data.maxAcKw <= 100
+        && data.maxDcKw is number && data.maxDcKw >= 0 && data.maxDcKw <= 1000
+        && data.consumptionKwhPer100km is number && data.consumptionKwhPer100km >= 5 && data.consumptionKwhPer100km <= 80
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidChargingNetwork(data) {
+      return data.keys().hasAll(['id', 'name', 'countryCode', 'dataSource', 'createdAt'])
+        && data.keys().hasOnly(['id', 'name', 'ocpiPartyId', 'countryCode', 'website', 'supportPhone', 'dataSource', 'createdAt'])
+        && isValidId(data.id)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 100
+        && (!('ocpiPartyId' in data) || (data.ocpiPartyId is string && data.ocpiPartyId.size() <= 12))
+        && data.countryCode is string && data.countryCode.size() >= 2 && data.countryCode.size() <= 4
+        && (!('website' in data) || (data.website is string && data.website.size() <= 200))
+        && (!('supportPhone' in data) || (data.supportPhone is string && data.supportPhone.size() <= 32))
+        && isValidDataSource(data.dataSource)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidOperatorOrganization(data) {
+      return data.keys().hasAll(['id', 'name', 'ownerUid', 'contactEmail', 'country', 'verificationStatus', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'name', 'ownerUid', 'contactEmail', 'country', 'verificationStatus', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && isValidId(data.ownerUid)
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 120
+        && data.contactEmail is string && data.contactEmail.size() >= 3 && data.contactEmail.size() <= 254
+        && data.country is string && data.country.size() >= 2 && data.country.size() <= 64
+        && data.verificationStatus in ['pending', 'verified', 'suspended']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidStation(data) {
+      return data.keys().hasAll(['id', 'name', 'ownerUid', 'operatorName', 'networkId', 'address', 'city', 'country', 'latitude', 'longitude', 'status', 'approvalStatus', 'dataSource', 'availabilityFreshness', 'is24Hours', 'supportsReservations', 'maxPowerKw', 'totalConnectors', 'availableConnectors', 'pricePerKwh', 'currency', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'name', 'ownerUid', 'operatorName', 'networkId', 'address', 'city', 'country', 'latitude', 'longitude', 'status', 'approvalStatus', 'dataSource', 'availabilityFreshness', 'operatingHours', 'is24Hours', 'supportsReservations', 'maxPowerKw', 'totalConnectors', 'availableConnectors', 'pricePerKwh', 'currency', 'idleFeePerMin', 'amenities', 'connectorTypes', 'paymentMethods', 'accessibilityFeatures', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && isValidId(data.ownerUid)
+        && isValidId(data.networkId)
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 120
+        && data.operatorName is string && data.operatorName.size() >= 2 && data.operatorName.size() <= 100
+        && data.address is string && data.address.size() >= 3 && data.address.size() <= 200
+        && data.city is string && data.city.size() >= 2 && data.city.size() <= 80
+        && data.country is string && data.country.size() >= 2 && data.country.size() <= 80
+        && data.latitude is number && data.latitude >= -90 && data.latitude <= 90
+        && data.longitude is number && data.longitude >= -180 && data.longitude <= 180
+        && data.status in ['available', 'occupied', 'out_of_service', 'temporarily_unavailable', 'unknown']
+        && data.approvalStatus in ['pending', 'approved', 'rejected']
+        && isValidDataSource(data.dataSource)
+        && data.availabilityFreshness in ['live_verified', 'recently_reported', 'unknown', 'demonstration']
+        && (!('operatingHours' in data) || (data.operatingHours is string && data.operatingHours.size() <= 80))
+        && data.is24Hours is bool
+        && data.supportsReservations is bool
+        && data.maxPowerKw is number && data.maxPowerKw >= 1 && data.maxPowerKw <= 1000
+        && data.totalConnectors is number && data.totalConnectors >= 1 && data.totalConnectors <= 200
+        && data.availableConnectors is number && data.availableConnectors >= 0 && data.availableConnectors <= 200
+        && data.pricePerKwh is number && data.pricePerKwh >= 0 && data.pricePerKwh <= 10000
+        && isValidCurrency(data.currency)
+        && (!('idleFeePerMin' in data) || (data.idleFeePerMin is number && data.idleFeePerMin >= 0 && data.idleFeePerMin <= 1000))
+        && (!('amenities' in data) || isValidStringList(data.amenities, 16))
+        && (!('connectorTypes' in data) || isValidStringList(data.connectorTypes, 10))
+        && (!('paymentMethods' in data) || isValidStringList(data.paymentMethods, 10))
+        && (!('accessibilityFeatures' in data) || isValidStringList(data.accessibilityFeatures, 10))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidEvse(data) {
+      return data.keys().hasAll(['id', 'stationId', 'ownerUid', 'evseIdStandard', 'status', 'dataSource', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'stationId', 'ownerUid', 'evseIdStandard', 'hardwareVendor', 'ocppChargePointId', 'status', 'dataSource', 'updatedAt'])
+        && isValidId(data.id)
+        && isValidId(data.stationId)
+        && isValidId(data.ownerUid)
+        && data.evseIdStandard is string && data.evseIdStandard.size() >= 2 && data.evseIdStandard.size() <= 64
+        && (!('hardwareVendor' in data) || (data.hardwareVendor is string && data.hardwareVendor.size() <= 64))
+        && (!('ocppChargePointId' in data) || (data.ocppChargePointId is string && data.ocppChargePointId.size() <= 64))
+        && data.status in ['available', 'occupied', 'out_of_service', 'unknown']
+        && isValidDataSource(data.dataSource)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidConnector(data) {
+      return data.keys().hasAll(['id', 'stationId', 'evseId', 'ownerUid', 'standard', 'powerType', 'maxPowerKw', 'status', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'stationId', 'evseId', 'ownerUid', 'standard', 'powerType', 'maxPowerKw', 'status', 'updatedAt'])
+        && isValidId(data.id)
+        && isValidId(data.stationId)
+        && isValidId(data.evseId)
+        && isValidId(data.ownerUid)
+        && data.standard in ['CCS1', 'CCS2', 'CHAdeMO', 'Type 1', 'Type 2', 'NACS', 'GB/T']
+        && data.powerType in ['AC', 'DC']
+        && data.maxPowerKw is number && data.maxPowerKw >= 1 && data.maxPowerKw <= 1000
+        && data.status in ['available', 'occupied', 'out_of_service', 'unknown']
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTariff(data) {
+      return data.keys().hasAll(['id', 'stationId', 'ownerUid', 'name', 'currency', 'pricePerKwh', 'connectionFee', 'idleFeePerMin', 'active', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'stationId', 'ownerUid', 'name', 'currency', 'pricePerKwh', 'connectionFee', 'idleFeePerMin', 'active', 'updatedAt'])
+        && isValidId(data.id)
+        && isValidId(data.stationId)
+        && isValidId(data.ownerUid)
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 80
+        && isValidCurrency(data.currency)
+        && data.pricePerKwh is number && data.pricePerKwh >= 0 && data.pricePerKwh <= 10000
+        && data.connectionFee is number && data.connectionFee >= 0 && data.connectionFee <= 10000
+        && data.idleFeePerMin is number && data.idleFeePerMin >= 0 && data.idleFeePerMin <= 1000
+        && data.active is bool
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAvailabilitySnapshot(data) {
+      return data.keys().hasAll(['id', 'stationId', 'availableCount', 'occupiedCount', 'outOfServiceCount', 'dataSource', 'recordedAt'])
+        && data.keys().hasOnly(['id', 'stationId', 'availableCount', 'occupiedCount', 'outOfServiceCount', 'dataSource', 'recordedAt'])
+        && isValidId(data.id)
+        && isValidId(data.stationId)
+        && data.availableCount is number && data.availableCount >= 0 && data.availableCount <= 500
+        && data.occupiedCount is number && data.occupiedCount >= 0 && data.occupiedCount <= 500
+        && data.outOfServiceCount is number && data.outOfServiceCount >= 0 && data.outOfServiceCount <= 500
+        && isValidDataSource(data.dataSource)
+        && data.recordedAt is timestamp;
+    }
+
+    function isValidReservation(data) {
+      return data.keys().hasAll(['id', 'userId', 'stationId', 'stationName', 'connectorId', 'connectorStandard', 'startTime', 'endTime', 'reservationFee', 'currency', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'userId', 'stationId', 'stationName', 'connectorId', 'connectorStandard', 'startTime', 'endTime', 'reservationFee', 'currency', 'status', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && isValidId(data.userId)
+        && isValidId(data.stationId)
+        && data.stationName is string && data.stationName.size() >= 1 && data.stationName.size() <= 120
+        && isValidId(data.connectorId)
+        && data.connectorStandard is string && data.connectorStandard.size() >= 2 && data.connectorStandard.size() <= 32
+        && data.startTime is string && data.startTime.size() >= 8 && data.startTime.size() <= 48
+        && data.endTime is string && data.endTime.size() >= 8 && data.endTime.size() <= 48
+        && data.reservationFee is number && data.reservationFee >= 0 && data.reservationFee <= 50000
+        && isValidCurrency(data.currency)
+        && data.status in ['confirmed', 'active', 'completed', 'cancelled', 'expired']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidChargingSession(data) {
+      return data.keys().hasAll(['id', 'userId', 'stationId', 'stationName', 'connectorId', 'connectorStandard', 'status', 'isSimulation', 'energyDeliveredKwh', 'currentPowerKw', 'estimatedCost', 'currency', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'userId', 'stationId', 'stationName', 'connectorId', 'connectorStandard', 'status', 'isSimulation', 'energyDeliveredKwh', 'currentPowerKw', 'estimatedCost', 'currency', 'startSoc', 'targetSoc', 'currentSoc', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && isValidId(data.userId)
+        && isValidId(data.stationId)
+        && data.stationName is string && data.stationName.size() >= 1 && data.stationName.size() <= 120
+        && isValidId(data.connectorId)
+        && data.connectorStandard is string && data.connectorStandard.size() >= 2 && data.connectorStandard.size() <= 32
+        && data.status in ['pending', 'starting', 'active', 'paused', 'finishing', 'completed', 'failed', 'cancelled']
+        && data.isSimulation is bool
+        && data.energyDeliveredKwh is number && data.energyDeliveredKwh >= 0 && data.energyDeliveredKwh <= 1000
+        && data.currentPowerKw is number && data.currentPowerKw >= 0 && data.currentPowerKw <= 1000
+        && data.estimatedCost is number && data.estimatedCost >= 0 && data.estimatedCost <= 500000
+        && isValidCurrency(data.currency)
+        && (!('startSoc' in data) || (data.startSoc is number && data.startSoc >= 0 && data.startSoc <= 100))
+        && (!('targetSoc' in data) || (data.targetSoc is number && data.targetSoc >= 0 && data.targetSoc <= 100))
+        && (!('currentSoc' in data) || (data.currentSoc is number && data.currentSoc >= 0 && data.currentSoc <= 100))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidChargingTransaction(data) {
+      return data.keys().hasAll(['id', 'sessionId', 'userId', 'stationId', 'energyKwh', 'totalAmount', 'currency', 'paymentStatus', 'isSimulation', 'createdAt'])
+        && data.keys().hasOnly(['id', 'sessionId', 'userId', 'stationId', 'energyKwh', 'totalAmount', 'currency', 'paymentStatus', 'isSimulation', 'createdAt'])
+        && isValidId(data.id)
+        && isValidId(data.sessionId)
+        && isValidId(data.userId)
+        && isValidId(data.stationId)
+        && data.energyKwh is number && data.energyKwh >= 0 && data.energyKwh <= 1000
+        && data.totalAmount is number && data.totalAmount >= 0 && data.totalAmount <= 500000
+        && isValidCurrency(data.currency)
+        && data.paymentStatus in ['pending', 'paid', 'failed', 'refunded', 'demo']
+        && data.isSimulation is bool
+        && data.createdAt is timestamp;
+    }
+
+    function isValidPaymentRecord(data) {
+      return data.keys().hasAll(['id', 'userId', 'provider', 'amount', 'currency', 'status', 'idempotencyKey', 'isSimulation', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'userId', 'sessionId', 'provider', 'amount', 'currency', 'status', 'idempotencyKey', 'isSimulation', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && isValidId(data.userId)
+        && (!('sessionId' in data) || isValidId(data.sessionId))
+        && data.provider in ['mpesa', 'stripe', 'demo']
+        && data.amount is number && data.amount >= 0 && data.amount <= 500000
+        && isValidCurrency(data.currency)
+        && data.status in ['pending', 'succeeded', 'failed', 'refunded', 'demo_completed']
+        && data.idempotencyKey is string && data.idempotencyKey.size() >= 4 && data.idempotencyKey.size() <= 128
+        && data.isSimulation is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPaymentEvent(data) {
+      return data.keys().hasAll(['id', 'paymentId', 'provider', 'eventType', 'verified', 'createdAt'])
+        && data.keys().hasOnly(['id', 'paymentId', 'provider', 'eventType', 'verified', 'createdAt'])
+        && isValidId(data.id)
+        && isValidId(data.paymentId)
+        && data.provider in ['mpesa', 'stripe', 'demo']
+        && data.eventType is string && data.eventType.size() >= 2 && data.eventType.size() <= 64
+        && data.verified is bool
+        && data.createdAt is timestamp;
+    }
+
+    function isValidSavedStation(data) {
+      return data.keys().hasAll(['id', 'userId', 'stationId', 'stationName', 'createdAt'])
+        && data.keys().hasOnly(['id', 'userId', 'stationId', 'stationName', 'city', 'createdAt'])
+        && isValidId(data.id)
+        && isValidId(data.userId)
+        && isValidId(data.stationId)
+        && data.stationName is string && data.stationName.size() >= 1 && data.stationName.size() <= 120
+        && (!('city' in data) || (data.city is string && data.city.size() <= 80))
+        && data.createdAt is timestamp;
+    }
+
+    function isValidSavedJourney(data) {
+      return data.keys().hasAll(['id', 'userId', 'name', 'originLabel', 'destinationLabel', 'originLat', 'originLng', 'destLat', 'destLng', 'createdAt'])
+        && data.keys().hasOnly(['id', 'userId', 'name', 'originLabel', 'destinationLabel', 'originLat', 'originLng', 'destLat', 'destLng', 'createdAt'])
+        && isValidId(data.id)
+        && isValidId(data.userId)
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 120
+        && data.originLabel is string && data.originLabel.size() >= 2 && data.originLabel.size() <= 120
+        && data.destinationLabel is string && data.destinationLabel.size() >= 2 && data.destinationLabel.size() <= 120
+        && data.originLat is number && data.originLat >= -90 && data.originLat <= 90
+        && data.originLng is number && data.originLng >= -180 && data.originLng <= 180
+        && data.destLat is number && data.destLat >= -90 && data.destLat <= 90
+        && data.destLng is number && data.destLng >= -180 && data.destLng <= 180
+        && data.createdAt is timestamp;
+    }
+
+    function isValidNotification(data) {
+      return data.keys().hasAll(['id', 'userId', 'type', 'title', 'body', 'read', 'createdAt'])
+        && data.keys().hasOnly(['id', 'userId', 'type', 'title', 'body', 'read', 'createdAt'])
+        && isValidId(data.id)
+        && isValidId(data.userId)
+        && data.type in ['reservation', 'session', 'payment', 'station', 'account']
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 120
+        && data.body is string && data.body.size() >= 2 && data.body.size() <= 400
+        && data.read is bool
+        && data.createdAt is timestamp;
+    }
+
+    function isValidStationReport(data) {
+      return data.keys().hasAll(['id', 'reporterUid', 'stationId', 'stationName', 'category', 'description', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'reporterUid', 'stationId', 'stationName', 'category', 'description', 'status', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && isValidId(data.reporterUid)
+        && isValidId(data.stationId)
+        && data.stationName is string && data.stationName.size() >= 1 && data.stationName.size() <= 120
+        && data.category in ['broken_connector', 'incorrect_pricing', 'incorrect_info', 'access_issue', 'missing_amenity']
+        && data.description is string && data.description.size() >= 5 && data.description.size() <= 600
+        && data.status in ['open', 'in_review', 'resolved', 'dismissed']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidIntegrationConfig(data) {
+      return data.keys().hasAll(['id', 'providerName', 'category', 'mode', 'healthStatus', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'providerName', 'category', 'mode', 'healthStatus', 'updatedAt'])
+        && isValidId(data.id)
+        && data.providerName is string && data.providerName.size() >= 2 && data.providerName.size() <= 80
+        && data.category in ['maps', 'routing', 'payments', 'ocpi', 'ocpp', 'notifications', 'email']
+        && data.mode in ['unconfigured', 'sandbox', 'production']
+        && data.healthStatus in ['ready', 'awaiting_credentials', 'degraded']
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAuditLog(data) {
+      return data.keys().hasAll(['id', 'actorUid', 'action', 'targetCollection', 'targetId', 'summary', 'createdAt'])
+        && data.keys().hasOnly(['id', 'actorUid', 'action', 'targetCollection', 'targetId', 'summary', 'createdAt'])
+        && isValidId(data.id)
+        && isValidId(data.actorUid)
+        && data.action is string && data.action.size() >= 2 && data.action.size() <= 80
+        && data.targetCollection is string && data.targetCollection.size() >= 2 && data.targetCollection.size() <= 64
+        && data.targetId is string && data.targetId.size() >= 1 && data.targetId.size() <= 128
+        && data.summary is string && data.summary.size() >= 2 && data.summary.size() <= 300
+        && data.createdAt is timestamp;
+    }
+
+    function isValidPlatformSetting(data) {
+      return data.keys().hasAll(['id', 'defaultCurrency', 'defaultRegion', 'allowDemoSimulation', 'maintenanceMode', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'defaultCurrency', 'defaultRegion', 'allowDemoSimulation', 'maintenanceMode', 'updatedAt'])
+        && isValidId(data.id)
+        && isValidCurrency(data.defaultCurrency)
+        && data.defaultRegion is string && data.defaultRegion.size() >= 2 && data.defaultRegion.size() <= 32
+        && data.allowDemoSimulation is bool
+        && data.maintenanceMode is bool
+        && data.updatedAt is timestamp;
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection Match Rules
+    // -------------------------------------------------------------------------
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(userId)
+        && isSignedIn()
+        && isValidUserAccount(incoming())
+        && incoming().uid == request.auth.uid
+        && userId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          (incoming().role in ['driver', 'owner'] && incoming().status == 'active') ||
+          isAdmin()
+        );
+      allow update: if isValidId(userId)
+        && isSignedIn()
+        && isValidUserAccount(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            isOwner(userId)
+            && incoming().role == existing().role
+            && incoming().status == existing().status
+            && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoUrl', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(userId) && isAdmin();
+    }
+
+    match /userProfiles/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(userId)
+        && isSignedIn()
+        && isValidUserProfile(incoming())
+        && incoming().uid == request.auth.uid
+        && userId == request.auth.uid
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isSignedIn()
+        && isValidUserProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            isOwner(userId)
+            && incoming().diff(existing()).affectedKeys().hasOnly(['preferredCurrency', 'distanceUnit', 'phoneNumber', 'notifyReservations', 'notifySessions', 'notifyPayments', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(userId) && isAdmin();
+    }
+
+    match /admins/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create, update: if isValidId(userId) && isAdmin() && isValidAdminRecord(incoming());
+      allow delete: if isValidId(userId) && isAdmin();
+    }
+
+    match /vehicles/{vehicleId} {
+      allow get: if isValidId(vehicleId) && isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.ownerId == request.auth.uid || isAdmin());
+      allow create: if isValidId(vehicleId)
+        && isVerified()
+        && isValidVehicle(incoming())
+        && incoming().id == vehicleId
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(vehicleId)
+        && isVerified()
+        && isValidVehicle(incoming())
+        && incoming().id == existing().id
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            existing().ownerId == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly(['nickname', 'manufacturer', 'model', 'modelYear', 'batteryCapacityKwh', 'batteryChemistry', 'connectors', 'maxAcKw', 'maxDcKw', 'consumptionKwhPer100km', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(vehicleId) && isVerified() && (existing().ownerId == request.auth.uid || isAdmin());
+    }
+
+    match /chargingNetworks/{networkId} {
+      allow get: if isValidId(networkId);
+      allow list: if resource.data.dataSource in ['live', 'verified_imported', 'demonstration'];
+      allow create, update: if isValidId(networkId) && isAdmin() && isValidChargingNetwork(incoming());
+      allow delete: if isValidId(networkId) && isAdmin();
+    }
+
+    match /operatorOrganizations/{orgId} {
+      allow get: if isValidId(orgId) && isSignedIn() && (existing().ownerUid == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.ownerUid == request.auth.uid || isAdmin());
+      allow create: if isValidId(orgId)
+        && isVerified()
+        && isValidOperatorOrganization(incoming())
+        && incoming().id == orgId
+        && incoming().ownerUid == request.auth.uid
+        && incoming().verificationStatus == 'pending'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(orgId)
+        && isVerified()
+        && isValidOperatorOrganization(incoming())
+        && incoming().id == existing().id
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            existing().ownerUid == request.auth.uid
+            && incoming().verificationStatus == existing().verificationStatus
+            && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'contactEmail', 'country', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(orgId) && isAdmin();
+    }
+
+    match /stations/{stationId} {
+      allow get: if isValidId(stationId) && (
+        existing().approvalStatus == 'approved' ||
+        (isSignedIn() && (existing().ownerUid == request.auth.uid || isAdmin()))
+      );
+      allow list: if resource.data.approvalStatus == 'approved' ||
+        (isSignedIn() && (resource.data.ownerUid == request.auth.uid || isAdmin()));
+      allow create: if isValidId(stationId)
+        && isVerified()
+        && isValidStation(incoming())
+        && incoming().id == stationId
+        && incoming().ownerUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (isAdmin() || incoming().approvalStatus == 'pending');
+      allow update: if isValidId(stationId)
+        && isVerified()
+        && isValidStation(incoming())
+        && incoming().id == existing().id
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            (existing().ownerUid == request.auth.uid || isOperator())
+            && incoming().approvalStatus == existing().approvalStatus
+            && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'operatorName', 'address', 'city', 'country', 'latitude', 'longitude', 'status', 'availabilityFreshness', 'operatingHours', 'is24Hours', 'supportsReservations', 'maxPowerKw', 'totalConnectors', 'availableConnectors', 'pricePerKwh', 'currency', 'idleFeePerMin', 'amenities', 'connectorTypes', 'paymentMethods', 'accessibilityFeatures', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(stationId) && isAdmin();
+    }
+
+    match /evses/{evseId} {
+      allow get: if isValidId(evseId);
+      allow list: if resource.data.dataSource in ['live', 'verified_imported', 'demonstration'];
+      allow create: if isValidId(evseId)
+        && isVerified()
+        && isValidEvse(incoming())
+        && incoming().id == evseId
+        && incoming().ownerUid == request.auth.uid
+        && exists(/databases/$(database)/documents/stations/$(incoming().stationId))
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(evseId)
+        && isVerified()
+        && isValidEvse(incoming())
+        && incoming().id == existing().id
+        && incoming().stationId == existing().stationId
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().updatedAt == request.time
+        && (isAdmin() || existing().ownerUid == request.auth.uid);
+      allow delete: if isValidId(evseId) && (isAdmin() || (isVerified() && existing().ownerUid == request.auth.uid));
+    }
+
+    match /connectors/{connectorId} {
+      allow get: if isValidId(connectorId);
+      allow list: if resource.data.powerType in ['AC', 'DC'];
+      allow create: if isValidId(connectorId)
+        && isVerified()
+        && isValidConnector(incoming())
+        && incoming().id == connectorId
+        && incoming().ownerUid == request.auth.uid
+        && exists(/databases/$(database)/documents/stations/$(incoming().stationId))
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(connectorId)
+        && isVerified()
+        && isValidConnector(incoming())
+        && incoming().id == existing().id
+        && incoming().stationId == existing().stationId
+        && incoming().evseId == existing().evseId
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().updatedAt == request.time
+        && (isAdmin() || existing().ownerUid == request.auth.uid);
+      allow delete: if isValidId(connectorId) && (isAdmin() || (isVerified() && existing().ownerUid == request.auth.uid));
+    }
+
+    match /tariffs/{tariffId} {
+      allow get: if isValidId(tariffId);
+      allow list: if resource.data.currency in ['KES', 'USD', 'EUR', 'GBP'];
+      allow create: if isValidId(tariffId)
+        && isVerified()
+        && isValidTariff(incoming())
+        && incoming().id == tariffId
+        && incoming().ownerUid == request.auth.uid
+        && exists(/databases/$(database)/documents/stations/$(incoming().stationId))
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(tariffId)
+        && isVerified()
+        && isValidTariff(incoming())
+        && incoming().id == existing().id
+        && incoming().stationId == existing().stationId
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().updatedAt == request.time
+        && (isAdmin() || existing().ownerUid == request.auth.uid);
+      allow delete: if isValidId(tariffId) && (isAdmin() || (isVerified() && existing().ownerUid == request.auth.uid));
+    }
+
+    match /availabilitySnapshots/{snapshotId} {
+      allow get: if isValidId(snapshotId);
+      allow list: if resource.data.dataSource in ['live', 'verified_imported', 'demonstration'];
+      allow create: if isValidId(snapshotId)
+        && isVerified()
+        && isValidAvailabilitySnapshot(incoming())
+        && incoming().id == snapshotId
+        && exists(/databases/$(database)/documents/stations/$(incoming().stationId))
+        && incoming().recordedAt == request.time
+        && (isAdmin() || isOperator());
+      allow update, delete: if isValidId(snapshotId) && isAdmin();
+    }
+
+    match /reservations/{reservationId} {
+      allow get: if isValidId(reservationId) && isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isValidId(reservationId)
+        && isVerified()
+        && isValidReservation(incoming())
+        && incoming().id == reservationId
+        && incoming().userId == request.auth.uid
+        && incoming().status == 'confirmed'
+        && exists(/databases/$(database)/documents/stations/$(incoming().stationId))
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(reservationId)
+        && isVerified()
+        && isValidReservation(incoming())
+        && incoming().id == existing().id
+        && incoming().userId == existing().userId
+        && incoming().stationId == existing().stationId
+        && incoming().connectorId == existing().connectorId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            existing().userId == request.auth.uid
+            && !(existing().status in ['completed', 'cancelled', 'expired'])
+            && incoming().status in ['cancelled', 'active']
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(reservationId) && isAdmin();
+    }
+
+    match /chargingSessions/{sessionId} {
+      allow get: if isValidId(sessionId) && isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isValidId(sessionId)
+        && isVerified()
+        && isValidChargingSession(incoming())
+        && incoming().id == sessionId
+        && incoming().userId == request.auth.uid
+        && incoming().isSimulation == true
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(sessionId)
+        && isVerified()
+        && isValidChargingSession(incoming())
+        && incoming().id == existing().id
+        && incoming().userId == existing().userId
+        && incoming().stationId == existing().stationId
+        && incoming().connectorId == existing().connectorId
+        && incoming().isSimulation == existing().isSimulation
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            existing().userId == request.auth.uid
+            && existing().isSimulation == true
+            && !(existing().status in ['completed', 'failed', 'cancelled'])
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'energyDeliveredKwh', 'currentPowerKw', 'estimatedCost', 'currentSoc', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(sessionId) && isAdmin();
+    }
+
+    match /chargingTransactions/{txId} {
+      allow get: if isValidId(txId) && isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isValidId(txId)
+        && isVerified()
+        && isValidChargingTransaction(incoming())
+        && incoming().id == txId
+        && incoming().userId == request.auth.uid
+        && incoming().isSimulation == true
+        && incoming().paymentStatus == 'demo'
+        && incoming().createdAt == request.time;
+      allow update, delete: if isValidId(txId) && isAdmin();
+    }
+
+    match /payments/{paymentId} {
+      allow get: if isValidId(paymentId) && isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isValidId(paymentId)
+        && isVerified()
+        && isValidPaymentRecord(incoming())
+        && incoming().id == paymentId
+        && incoming().userId == request.auth.uid
+        && incoming().isSimulation == true
+        && incoming().status == 'demo_completed'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update, delete: if isValidId(paymentId) && isAdmin();
+    }
+
+    match /paymentEvents/{eventId} {
+      allow get: if isValidId(eventId) && isAdmin();
+      allow list: if isAdmin();
+      allow create, update: if isValidId(eventId) && isAdmin() && isValidPaymentEvent(incoming());
+      allow delete: if isValidId(eventId) && isAdmin();
+    }
+
+    match /savedStations/{savedId} {
+      allow get: if isValidId(savedId) && isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isValidId(savedId)
+        && isVerified()
+        && isValidSavedStation(incoming())
+        && incoming().id == savedId
+        && incoming().userId == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(savedId) && isVerified() && (existing().userId == request.auth.uid || isAdmin());
+    }
+
+    match /savedJourneys/{journeyId} {
+      allow get: if isValidId(journeyId) && isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isValidId(journeyId)
+        && isVerified()
+        && isValidSavedJourney(incoming())
+        && incoming().id == journeyId
+        && incoming().userId == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(journeyId) && isVerified() && (existing().userId == request.auth.uid || isAdmin());
+    }
+
+    match /notifications/{notificationId} {
+      allow get: if isValidId(notificationId) && isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isValidId(notificationId)
+        && isVerified()
+        && isValidNotification(incoming())
+        && incoming().id == notificationId
+        && (isAdmin() || incoming().userId == request.auth.uid)
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(notificationId)
+        && isVerified()
+        && isValidNotification(incoming())
+        && incoming().id == existing().id
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && existing().userId == request.auth.uid
+        && incoming().diff(existing()).affectedKeys().hasOnly(['read']);
+      allow delete: if isValidId(notificationId) && isVerified() && (existing().userId == request.auth.uid || isAdmin());
+    }
+
+    match /stationReports/{reportId} {
+      allow get: if isValidId(reportId) && isSignedIn() && (existing().reporterUid == request.auth.uid || isOperator() || isAdmin());
+      allow list: if isSignedIn() && (resource.data.reporterUid == request.auth.uid || isOperator() || isAdmin());
+      allow create: if isValidId(reportId)
+        && isVerified()
+        && isValidStationReport(incoming())
+        && incoming().id == reportId
+        && incoming().reporterUid == request.auth.uid
+        && incoming().status == 'open'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(reportId)
+        && isVerified()
+        && isValidStationReport(incoming())
+        && incoming().id == existing().id
+        && incoming().reporterUid == existing().reporterUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (isAdmin() || isOperator())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+      allow delete: if isValidId(reportId) && isAdmin();
+    }
+
+    match /integrationConfigurations/{configId} {
+      allow get: if isValidId(configId) && isAdmin();
+      allow list: if isAdmin();
+      allow create, update: if isValidId(configId) && isAdmin() && isValidIntegrationConfig(incoming()) && incoming().updatedAt == request.time;
+      allow delete: if isValidId(configId) && isAdmin();
+    }
+
+    match /auditLogs/{logId} {
+      allow get: if isValidId(logId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(logId)
+        && isVerified()
+        && isValidAuditLog(incoming())
+        && incoming().id == logId
+        && incoming().actorUid == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    match /platformSettings/{settingId} {
+      allow get: if isValidId(settingId);
+      allow list: if resource.data.defaultCurrency in ['KES', 'USD', 'EUR', 'GBP'];
+      allow create, update: if isValidId(settingId) && isAdmin() && isValidPlatformSetting(incoming()) && incoming().updatedAt == request.time;
+      allow delete: if isValidId(settingId) && isAdmin();
+    }
+  }
+}

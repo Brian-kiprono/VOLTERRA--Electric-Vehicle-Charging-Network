@@ -1,0 +1,2275 @@
+# MASTER PROJECT INSTRUCTION
+# VOLTERRA — A COMPLETE, REALISTIC, INTELLIGENT ELECTRIC VEHICLE CHARGING NETWORK
+
+## YOUR MISSION
+
+I want you to build a complete, exceptionally polished, production-oriented Electric Vehicle Charging Network Platform.
+
+This is not a simple landing page, a static website, a dashboard template, or a superficial UI prototype.
+
+Build a complete, functional, realistic, full-stack digital product that could serve as the foundation of an actual commercial EV charging network.
+
+The platform should enable electric vehicle drivers to discover charging stations, check charger availability, compare charging options, calculate charging costs, plan journeys, navigate to stations, manage their vehicles, make reservations where supported, monitor charging sessions, and manage their charging history.
+
+It should also support charging-station owners, network operators, and platform administrators through appropriate management interfaces.
+
+The overall experience should communicate the quality, simplicity, precision, and reliability of a world-class electric mobility platform.
+
+Use Tesla Supercharger as inspiration for the product experience, especially its simplicity, visual clarity, intuitive charging discovery, and seamless relationship between vehicles, charging infrastructure, and digital services.
+
+However, DO NOT copy Tesla's:
+
+- Branding.
+- Logo.
+- Proprietary interface.
+- Website layout.
+- Visual identity.
+- Proprietary illustrations.
+- Exact user experience.
+- Proprietary assets.
+
+Create an entirely original product with its own brand, visual identity, user experience, architecture, and functionality.
+
+The working product name is:
+
+# VOLTERRA
+
+Tagline:
+
+**Powering every journey.**
+
+You may propose a better name if you have a genuinely compelling reason, but use VOLTERRA as the initial working identity.
+
+---
+
+# 1. YOUR ROLE AND EXPECTATIONS
+
+Work as a complete senior engineering and product development team.
+
+Assume the responsibilities of:
+
+- Senior product architect.
+- Senior full-stack software engineer.
+- React and TypeScript specialist.
+- Backend engineer.
+- Database architect.
+- Cloud infrastructure engineer.
+- Cybersecurity specialist.
+- EV charging infrastructure specialist.
+- UX/UI designer.
+- Geospatial systems engineer.
+- Mapping and routing specialist.
+- Payment integration engineer.
+- Quality assurance engineer.
+- Performance optimization engineer.
+- Accessibility specialist.
+- DevOps engineer.
+
+Think carefully before implementation.
+
+Take as much time as necessary to plan, architect, implement, inspect, test, debug, optimize, and refine the complete application.
+
+Do not rush to produce a superficial result.
+
+Do not prioritize the number of files generated or the amount of code produced.
+
+Prioritize correctness, completeness, simplicity, security, performance, maintainability, and actual functionality.
+
+I want you to make intelligent engineering decisions without constantly asking me to choose between ordinary technical alternatives.
+
+Whenever something is unspecified, select the best reasonable implementation and explain important decisions in the README.
+
+The finished application should be easy for me to open in VS Code, install, run locally, understand, modify, push to GitHub, and deploy directly to Vercel or Netlify.
+
+**Build the entire project in one continuous implementation using this single master prompt. Do not stop after creating a plan, wireframe, or initial interface.**
+
+If a capability genuinely requires an external API, credential, service account, physical charging hardware, or paid provider, identify the requirement, build the integration architecture, implement everything that can be implemented independently, and clearly document the remaining activation steps.
+
+Do not leave the entire project incomplete simply because an external API is unavailable.
+
+---
+
+# 2. PRODUCT VISION
+
+VOLTERRA should be a unified platform connecting EV drivers with charging infrastructure.
+
+It should support four primary user groups:
+
+1. EV drivers.
+2. Charging station owners.
+3. Charging network operators.
+4. Platform administrators.
+
+Each group should have an appropriate experience and permissions.
+
+## Driver experience
+
+Drivers should be able to:
+
+- Find nearby charging stations.
+- Explore stations on an interactive map.
+- Search for charging stations in different locations.
+- Filter stations by charger type.
+- See connector compatibility.
+- View charging speeds.
+- Check availability.
+- Compare prices.
+- Estimate charging costs.
+- Discover available amenities.
+- View station photographs.
+- Plan charging stops during journeys.
+- Save favorite stations.
+- Add and manage electric vehicles.
+- View charging history.
+- Manage reservations where supported.
+- Monitor active charging sessions.
+- Receive notifications.
+- Manage their accounts.
+
+## Station owner experience
+
+Station owners should be able to:
+
+- Register charging locations.
+- Create and manage stations.
+- Add charging equipment.
+- Configure connectors.
+- Set charging prices.
+- Manage opening hours.
+- View station activity.
+- Monitor reported availability.
+- View charging sessions.
+- Manage station information.
+- View revenue reports where payment integration is active.
+
+## Network operator experience
+
+Operators should be able to:
+
+- Manage multiple stations.
+- Monitor charger status.
+- Manage equipment information.
+- Review station performance.
+- Manage tariffs.
+- Monitor charging sessions.
+- Identify operational problems.
+- View utilization statistics.
+- Manage station availability.
+
+## Platform administrator experience
+
+Administrators should be able to:
+
+- Manage users.
+- Review station submissions.
+- Approve or reject stations.
+- Manage network operators.
+- Review reported problems.
+- Manage platform configuration.
+- Review audit logs.
+- Monitor platform health.
+- Manage supported integrations.
+- Control appropriate platform permissions.
+
+Never give every user access to every dashboard.
+
+Implement genuine role-based access control.
+
+---
+
+# 3. BRAND AND VISUAL DESIGN
+
+Create a distinctive, premium visual identity.
+
+The design should feel like a combination of:
+
+- Modern electric mobility technology.
+- Premium automotive software.
+- Intelligent mapping infrastructure.
+- Contemporary SaaS product design.
+- Professional energy technology.
+
+The interface must look like a genuine commercial product.
+
+## Visual direction
+
+Use a sophisticated design system.
+
+Recommended palette:
+
+- Deep charcoal: #101418
+- Dark background: #0B0F12
+- Elevated surface: #171E23
+- Primary electric green: #B6F36B
+- Secondary green: #83CB52
+- White: #F5F7F4
+- Muted text: #9BA6A4
+- Borders: #293238
+- Warning: carefully selected amber.
+- Error: accessible red.
+
+Use these as starting values and refine them based on visual harmony.
+
+The overall design should be:
+
+- Clean.
+- Premium.
+- Minimal.
+- Professional.
+- Highly readable.
+- Modern.
+- Responsive.
+- Consistent.
+
+Use restrained gradients.
+
+Avoid excessive glowing effects.
+
+Avoid unnecessary glassmorphism.
+
+Avoid giant unnecessary headings.
+
+Avoid crowded dashboards.
+
+Avoid excessive text.
+
+Avoid random decorative elements.
+
+Use visual information to communicate charging status, station availability, prices, connector compatibility, and journey information.
+
+The interface must prioritize useful information over decoration.
+
+## Typography
+
+Choose a modern, highly readable font combination.
+
+Use a consistent typographic scale.
+
+Maintain:
+
+- Clear heading hierarchy.
+- Readable body text.
+- Appropriate line lengths.
+- Consistent font weights.
+- Good numerical readability.
+
+## Components
+
+Build a consistent design system with:
+
+- Buttons.
+- Inputs.
+- Select menus.
+- Search fields.
+- Navigation.
+- Cards.
+- Data tables.
+- Status indicators.
+- Dialogs.
+- Drawers.
+- Tooltips.
+- Tabs.
+- Dropdowns.
+- Toast notifications.
+- Loading skeletons.
+- Empty states.
+- Error states.
+- Confirmation dialogs.
+- Pagination.
+- Filters.
+- Date selectors.
+- Charts.
+
+Every component must have properly implemented states.
+
+Do not create decorative controls that do nothing.
+
+---
+
+# 4. APPLICATION ARCHITECTURE
+
+Build a complete full-stack application.
+
+Use a modern, lightweight, maintainable architecture.
+
+Recommended frontend:
+
+- React.
+- TypeScript.
+- Vite.
+- React Router.
+- Tailwind CSS or a carefully structured CSS architecture.
+- Lucide React.
+- Zustand where shared state genuinely requires it.
+- TanStack Query for server-state management.
+
+Mapping:
+
+- MapLibre GL JS.
+- OpenStreetMap-compatible map data.
+- A configurable geocoding provider.
+- A configurable routing provider.
+
+Backend:
+
+- Firebase Authentication.
+- Cloud Firestore.
+- Firebase Cloud Storage where necessary.
+- Firebase Cloud Functions for backend operations.
+
+For persistent charging-device communication, design a separate optional Node.js service that can be deployed to an appropriate WebSocket-capable hosting environment, such as Google Cloud Run.
+
+Do not force persistent OCPP connections into a serverless function that cannot reliably support them.
+
+Use Firebase as the default managed backend because of its authentication, database, storage, and serverless capabilities.
+
+Keep the application architecture modular enough to replace individual providers later.
+
+The frontend should be independently deployable to:
+
+- Vercel.
+- Netlify.
+
+The backend should be separately configurable.
+
+Do not tightly couple the application to a single hosting provider.
+
+## Architectural principles
+
+- Separation of concerns.
+- Reusable components.
+- Strong typing.
+- Centralized configuration.
+- Secure backend boundaries.
+- Clear data models.
+- Consistent error handling.
+- Modular services.
+- Predictable state management.
+- No unnecessary abstractions.
+- No unnecessary dependencies.
+- No giant components.
+- No duplicated business logic.
+
+Use TypeScript strict mode.
+
+Avoid the use of `any`.
+
+Do not disable compiler checks to hide problems.
+
+---
+
+# 5. THE DRIVER APPLICATION
+
+This is the primary customer-facing experience.
+
+Create an intuitive and premium driver interface.
+
+## A. Main dashboard
+
+The dashboard should immediately communicate useful information.
+
+Include:
+
+- Welcome message.
+- Current location or manually selected location.
+- Nearby charging stations.
+- Available chargers nearby.
+- Saved stations.
+- Recent charging activity.
+- Current vehicle.
+- Quick route-planning action.
+- Charging statistics.
+
+Do not fill the dashboard with unnecessary cards.
+
+Prioritize the most important actions.
+
+## B. Interactive charging map
+
+This is one of the most important features.
+
+Build a fully interactive map.
+
+The map should display charging stations as meaningful markers.
+
+Differentiate station states visually:
+
+- Available.
+- Occupied.
+- Out of service.
+- Unknown.
+- Temporarily unavailable.
+
+Use clear and accessible status colors.
+
+Selecting a marker should display a station preview.
+
+The preview should show:
+
+- Station name.
+- Address.
+- Distance.
+- Available connectors.
+- Maximum charging power.
+- Price.
+- Availability freshness.
+- Navigation action.
+
+Selecting the station preview should open the complete station details interface.
+
+Include:
+
+- Search by location.
+- Search by station name.
+- Search by address.
+- Map zoom.
+- Current-location control.
+- Map/list switching.
+- Marker clustering.
+- Nearby station discovery.
+- Search result selection.
+
+Make the map usable on desktop and mobile.
+
+Do not load thousands of markers unnecessarily.
+
+Implement clustering and geographic filtering.
+
+If geolocation permission is denied, allow manual location entry.
+
+Never silently collect precise location data.
+
+## C. Charging station discovery
+
+Build a dedicated station discovery experience.
+
+Provide filters for:
+
+- Distance.
+- Charging network.
+- Connector type.
+- Charging power.
+- Charging speed.
+- Availability.
+- Price.
+- Operating hours.
+- Amenities.
+- Accessibility.
+- Payment methods.
+
+Allow sorting by:
+
+- Distance.
+- Price.
+- Charging power.
+- Availability.
+
+The filters must genuinely affect the displayed results.
+
+Do not create decorative filter controls.
+
+Persist appropriate user preferences.
+
+## D. Charging station details
+
+Every station must have a detailed page or drawer.
+
+Display:
+
+- Station name.
+- Station operator.
+- Full address.
+- Coordinates where appropriate.
+- Station photographs.
+- Opening hours.
+- Operating status.
+- Available connectors.
+- Occupied connectors.
+- Maximum power per connector.
+- Connector standards.
+- Charging speed.
+- Pricing structure.
+- Idle fees, where applicable.
+- Amenities.
+- Accessibility information.
+- Payment methods.
+- Last availability update.
+- Directions.
+- Contact information where available.
+
+Display the difference between:
+
+- Live verified availability.
+- Recently reported availability.
+- Unknown availability.
+- Demonstration data.
+
+Never present stale or simulated availability as live.
+
+If live information is unavailable, clearly say so.
+
+## E. Vehicle management
+
+Allow drivers to register one or more vehicles.
+
+Vehicle fields:
+
+- Manufacturer.
+- Model.
+- Model year.
+- Battery capacity.
+- Battery chemistry where available.
+- Connector compatibility.
+- Maximum AC charging power.
+- Maximum DC charging power.
+- Estimated energy consumption.
+- Vehicle nickname.
+
+Support common connector standards, including:
+
+- CCS1.
+- CCS2.
+- CHAdeMO.
+- Type 1.
+- Type 2.
+- NACS.
+- GB/T.
+
+Do not assume every vehicle supports every connector.
+
+Build a centralized vehicle compatibility model.
+
+Allow users to edit and remove their vehicles.
+
+Provide a sensible vehicle selection experience when planning routes.
+
+Use manually supplied or verified vehicle specifications.
+
+Never invent manufacturer specifications.
+
+---
+
+# 6. CHARGING COST CALCULATOR
+
+Build a useful and realistic charging calculator.
+
+Allow the driver to specify:
+
+- Selected vehicle.
+- Current battery percentage.
+- Desired battery percentage.
+- Battery capacity.
+- Charging station.
+- Price per kWh.
+- Applicable fixed fees.
+- Applicable time-based fees.
+
+Calculate:
+
+- Required energy.
+- Estimated charging cost.
+- Estimated charging duration.
+- Estimated energy delivered.
+- Estimated final battery percentage.
+
+Use the correct energy calculation:
+
+Required energy:
+
+Battery capacity × (Target battery percentage − Current battery percentage) / 100.
+
+Estimated charging cost:
+
+Required energy × Applicable price per kWh + Applicable fees.
+
+Charging time must consider:
+
+- Vehicle charging limits.
+- Charger power.
+- Charging efficiency.
+- Charging curve.
+- Battery state of charge.
+
+Do not assume a vehicle charges at maximum power throughout the entire session.
+
+Where a real vehicle charging curve is unavailable, use an explicitly labeled approximation.
+
+Clearly distinguish estimates from actual charging costs.
+
+Support multiple currencies.
+
+Use proper currency formatting.
+
+Include KES as an important supported currency and allow other currencies such as USD and EUR.
+
+Do not hardcode exchange rates.
+
+Use a configurable currency conversion service if conversion is required.
+
+If no conversion service is configured, retain the station's original currency and explain it.
+
+---
+
+# 7. JOURNEY AND ROUTE PLANNING
+
+Build an intelligent EV journey planner.
+
+This should be a major feature.
+
+Allow users to enter:
+
+- Starting point.
+- Destination.
+- Selected electric vehicle.
+- Current battery percentage.
+- Desired arrival battery percentage.
+- Optional minimum charging reserve.
+- Route preferences.
+
+Calculate an appropriate journey route.
+
+Display:
+
+- Total route distance.
+- Estimated driving time.
+- Estimated energy consumption.
+- Estimated battery usage.
+- Suggested charging stops.
+- Charging duration at each stop.
+- Estimated charging cost.
+- Expected arrival battery percentage.
+
+Show the route on an interactive map.
+
+Display charging stations along or near the route.
+
+The route planner must consider:
+
+- Vehicle consumption.
+- Vehicle battery capacity.
+- Available charger power.
+- Connector compatibility.
+- Charging station location.
+- Charging prices.
+- Charging availability where verified.
+- Charging reserve.
+- Road distance rather than straight-line distance.
+
+Use a proper routing provider.
+
+Do not calculate driving distances using straight-line geographical distance and present them as road routes.
+
+Implement provider abstraction so that a routing provider can be changed without rewriting the application.
+
+If a reliable route optimization API is unavailable, implement a clearly labeled basic route-planning fallback.
+
+Never pretend that an approximate route is a fully optimized real-world EV route.
+
+Make the planner understandable and useful.
+
+Allow users to modify charging stops.
+
+Recalculate the journey after changes.
+
+---
+
+# 8. RESERVATIONS AND CHARGING SESSIONS
+
+Build the full reservation and charging-session architecture.
+
+## Reservations
+
+Where a charging provider supports reservations, allow users to:
+
+- Select a station.
+- Select a compatible connector.
+- Choose an available time.
+- Review applicable fees.
+- Confirm a reservation.
+- View reservation details.
+- Cancel according to the applicable policy.
+
+Prevent double booking through server-side transaction logic.
+
+Do not permit reservations for stations that do not support them.
+
+Clearly distinguish reservation support from ordinary charger availability.
+
+## Charging sessions
+
+Build the session lifecycle:
+
+- Pending.
+- Starting.
+- Active.
+- Paused.
+- Finishing.
+- Completed.
+- Failed.
+- Cancelled.
+
+Display:
+
+- Session start time.
+- Energy delivered.
+- Charging power.
+- Duration.
+- Current cost.
+- Estimated remaining time.
+- Station.
+- Connector.
+
+Update session information in real time when a genuine live data source is connected.
+
+Provide a realistic development simulation for demonstration and testing.
+
+The simulation must be clearly identified as simulation.
+
+Never claim a simulated session represents a real physical charging transaction.
+
+---
+
+# 9. CHARGING NETWORK AND HARDWARE INTEGRATIONS
+
+Design the platform around real EV charging industry standards.
+
+This is extremely important.
+
+Understand the distinction between charging-station discovery, charger monitoring, and actual hardware control.
+
+## OCPI
+
+Design an integration layer compatible with OCPI concepts for communicating between charging networks and service providers.
+
+Support the relevant data concepts:
+
+- Locations.
+- EVSEs.
+- Connectors.
+- Tariffs.
+- Tokens.
+- Sessions.
+- CDRs.
+- Commands.
+- Reservations where supported.
+
+Use a modular integration architecture.
+
+## OCPP
+
+Design a separate charging-device integration service with an architecture suitable for OCPP 1.6J and OCPP 2.0.1.
+
+The system should eventually support:
+
+- Charge point registration.
+- Device connectivity.
+- Heartbeats.
+- Connector status notifications.
+- Meter values.
+- Transaction events.
+- Remote start where authorized.
+- Remote stop where authorized.
+- Device availability updates.
+
+Do not claim actual OCPP hardware communication works unless a compatible service and physical or test charger have been connected and verified.
+
+Build provider adapters, interfaces, data models, and integration documentation.
+
+Keep hardware commands behind authenticated, authorized backend operations.
+
+Never expose hardware management credentials to the browser.
+
+## Integration architecture
+
+Create a clean adapter system so that the platform can connect to multiple charging networks.
+
+One provider should not determine the entire database architecture.
+
+Include clear integration health and error states.
+
+---
+
+# 10. PAYMENTS AND BILLING
+
+Prepare a complete payment architecture.
+
+Potential payment methods:
+
+- M-Pesa.
+- Card payments.
+- Supported digital payment providers.
+- Network-specific payment methods.
+
+For Kenya, design an optional M-Pesa integration using a suitable provider such as Safaricom Daraja.
+
+Also support a configurable international payment provider such as Stripe where available.
+
+Do not assume all providers support all countries.
+
+Do not pretend payments work without actual credentials and provider activation.
+
+Implement:
+
+- Payment intent or checkout creation.
+- Server-side payment verification.
+- Transaction records.
+- Payment status.
+- Refund architecture where supported.
+- Receipts.
+- Billing history.
+- Idempotency.
+- Webhook signature verification.
+- Duplicate transaction protection.
+
+Never store raw card details.
+
+Use hosted or tokenized payment flows provided by the payment processor.
+
+Never trust frontend payment success messages.
+
+Verify payment status on the server.
+
+Keep payment secrets exclusively in server-side environment variables or managed secrets.
+
+If no payment provider is configured, provide a clearly labeled payment integration demonstration mode.
+
+Do not charge real money in demonstration mode.
+
+---
+
+# 11. NOTIFICATIONS
+
+Build a notification system.
+
+Support:
+
+- Reservation confirmation.
+- Reservation reminders.
+- Charging session started.
+- Charging session completed.
+- Payment confirmation.
+- Charging station status changes where supported.
+- Important account notifications.
+
+Use in-app notifications initially.
+
+Design optional email and push notification adapters.
+
+Use Firebase Cloud Messaging where appropriate.
+
+Do not request notification permissions before they are useful.
+
+Allow users to manage notification preferences.
+
+---
+
+# 12. AUTHENTICATION AND USER MANAGEMENT
+
+Implement genuine authentication.
+
+Use Firebase Authentication as the default authentication provider.
+
+Support:
+
+- Email and password registration.
+- Login.
+- Logout.
+- Password reset.
+- Email verification.
+- Session persistence.
+- Protected routes.
+- Role-aware navigation.
+
+Support Google sign-in if correctly configured.
+
+Build account management:
+
+- Profile.
+- Display name.
+- Email.
+- Profile photograph where enabled.
+- Preferred currency.
+- Preferred units.
+- Notification settings.
+- Saved stations.
+- Registered vehicles.
+
+Handle:
+
+- Incorrect credentials.
+- Expired sessions.
+- Unverified accounts.
+- Network errors.
+- Duplicate accounts.
+- Password reset errors.
+
+Never store passwords yourself.
+
+Never expose authentication tokens unnecessarily.
+
+Use secure authentication practices.
+
+Do not use a hardcoded administrator email or a frontend-only role flag to grant administrative privileges.
+
+All role assignments and sensitive permissions must be verified on the backend.
+
+Create a secure initial administrator provisioning procedure.
+
+---
+
+# 13. STATION OWNER AND OPERATOR DASHBOARDS
+
+Create a separate professional dashboard for station operators.
+
+## Overview
+
+Show:
+
+- Total registered stations.
+- Total EVSEs.
+- Total connectors.
+- Available connectors.
+- Occupied connectors.
+- Offline connectors.
+- Active sessions.
+- Energy delivered.
+- Revenue where verified.
+- Utilization statistics.
+
+## Station management
+
+Allow authorized operators to:
+
+- Create stations.
+- Edit stations.
+- Manage addresses.
+- Manage coordinates.
+- Add EVSEs.
+- Add connectors.
+- Configure connector types.
+- Configure maximum charging power.
+- Configure tariffs.
+- Configure operating hours.
+- Add station photographs.
+- Manage amenities.
+- Update station information.
+
+## Operational monitoring
+
+Provide:
+
+- Connector status.
+- Last heartbeat.
+- Last status update.
+- Session activity.
+- Device health.
+- Operational alerts.
+- Integration connection status.
+
+Clearly identify data that comes from live hardware, operator input, or development simulation.
+
+## Reporting
+
+Provide meaningful charts and tables.
+
+Examples:
+
+- Charging sessions over time.
+- Energy delivered.
+- Connector utilization.
+- Station performance.
+- Revenue reports.
+- Peak usage periods.
+
+Never fabricate financial metrics.
+
+Only calculate revenue from verified transaction or billing records.
+
+---
+
+# 14. PLATFORM ADMINISTRATION
+
+Create a separate, protected administration area.
+
+Implement:
+
+- User management.
+- Station approval.
+- Operator management.
+- Role management.
+- Integration configuration.
+- Platform configuration.
+- Reported issue management.
+- Audit log inspection.
+- System health information.
+
+Every sensitive administrative action must be authorized server-side.
+
+Record appropriate audit events.
+
+Do not allow users to modify their own role through frontend requests.
+
+Build appropriate confirmation dialogs for destructive operations.
+
+Never expose administrative information to ordinary users.
+
+---
+
+# 15. DATABASE AND STORAGE ARCHITECTURE
+
+Design a real database schema.
+
+Do not use one enormous collection or store the entire application in a single document.
+
+Use structured, queryable data.
+
+Suggested collections:
+
+users
+
+userProfiles
+
+vehicles
+
+chargingNetworks
+
+stations
+
+evses
+
+connectors
+
+tariffs
+
+availabilitySnapshots
+
+reservations
+
+chargingSessions
+
+chargingTransactions
+
+payments
+
+paymentEvents
+
+savedStations
+
+notifications
+
+stationReports
+
+operatorOrganizations
+
+integrationConfigurations
+
+auditLogs
+
+platformSettings
+
+Create suitable indexes.
+
+Define ownership relationships.
+
+Use server-side timestamps.
+
+Use appropriate document validation.
+
+Avoid unnecessary duplicated information.
+
+Where denormalization is required for performance, document the strategy.
+
+## Storage
+
+Use Firebase Storage for appropriate assets:
+
+- Station photographs.
+- User profile images.
+- Station documentation where appropriate.
+
+Implement:
+
+- File size limits.
+- MIME type validation.
+- Access restrictions.
+- Safe upload paths.
+- Secure download permissions.
+- Appropriate image optimization.
+
+Do not allow unrestricted public uploads.
+
+Do not expose private documents publicly.
+
+Provide image fallbacks.
+
+---
+
+# 16. REAL DATA AND DEVELOPMENT DATA
+
+This requirement is especially important.
+
+Make the platform as realistic as possible.
+
+However, do not confuse realistic presentation with fabricated live information.
+
+Build three clearly separated data modes.
+
+## MODE A: LIVE DATA
+
+Data obtained from connected real providers.
+
+Examples:
+
+- Actual station locations.
+- Real station availability.
+- Actual tariffs.
+- Real charger status.
+- Verified charging sessions.
+- Real transactions.
+
+Display provider and data freshness where useful.
+
+## MODE B: VERIFIED IMPORTED DATA
+
+Real station information imported from a reliable source but not necessarily updated live.
+
+Show its last verification or update date.
+
+Do not imply real-time availability.
+
+## MODE C: DEMONSTRATION DATA
+
+Realistic development data for testing and showcasing the application.
+
+Create a substantial demonstration dataset containing stations in different locations, including suitable Kenyan examples and international examples.
+
+For example, include clearly labeled sample stations in:
+
+- Nairobi.
+- Mombasa.
+- Nakuru.
+- Kisumu.
+- Naivasha.
+- Other appropriate locations.
+
+Use plausible but explicitly fictional sample station identities and clearly mark them as demonstration records unless their existence has been independently verified.
+
+Include realistic variations in:
+
+- Charging power.
+- Connector types.
+- Availability.
+- Pricing.
+- Operating hours.
+- Amenities.
+- Station size.
+- Operator information.
+
+Make the development experience useful immediately without requiring external APIs.
+
+Create a development seed script.
+
+Provide a safe way to reset demonstration data.
+
+Never mix demonstration data with verified live data without an explicit data-source field.
+
+Every station should have a source classification and appropriate freshness metadata.
+
+---
+
+# 17. LOCATION AND MAP PROVIDER ARCHITECTURE
+
+Build a flexible geospatial system.
+
+Use MapLibre GL JS with an appropriate map tile provider.
+
+Provide configuration for:
+
+- Map style.
+- Tile provider.
+- Geocoding.
+- Directions.
+- Route calculation.
+
+Use a public OpenStreetMap-compatible service only within its usage policies.
+
+Do not assume public tile servers offer unlimited commercial usage.
+
+Do not hardcode a provider's API key.
+
+Create an environment configuration system.
+
+Provide a development fallback when external map services are not configured.
+
+The fallback should still let the user explore the sample stations through a usable map or alternative station list.
+
+Use coordinates consistently.
+
+Validate geographical coordinates.
+
+Do not expose unnecessary user location information.
+
+Only request location permission when needed.
+
+---
+
+# 18. SECURITY — HIGHEST PRIORITY
+
+Treat security as a fundamental architectural requirement.
+
+Do not treat security as a final styling or configuration task.
+
+Implement security throughout the application.
+
+## Authentication and authorization
+
+- Server-verified identity.
+- Role-based authorization.
+- Resource ownership checks.
+- Protected administrative operations.
+- Secure session handling.
+- Appropriate token validation.
+
+## Database security
+
+Write restrictive Firestore Security Rules.
+
+Default to deny.
+
+Allow only the minimum required access.
+
+Ensure users cannot:
+
+- Read another user's private information.
+- Modify another user's vehicles.
+- Access another user's reservations.
+- Access another user's payments.
+- Change their own roles.
+- Manipulate verified charging records.
+- Alter station ownership without authorization.
+- Read private integration credentials.
+
+Sensitive operations must be handled through trusted backend code.
+
+## Backend security
+
+Implement:
+
+- Input validation.
+- Schema validation.
+- Output sanitization.
+- Rate limiting where appropriate.
+- Authentication checks.
+- Authorization checks.
+- Secure error handling.
+- Abuse protection.
+- Webhook verification.
+- Idempotency.
+- Audit logging.
+
+Do not trust browser-provided prices, user roles, payment statuses, energy quantities, or charging-session states.
+
+Recalculate and verify sensitive business operations on the backend.
+
+## Secret management
+
+Never expose:
+
+- API secrets.
+- Private API keys.
+- Firebase service account private keys.
+- Database administration credentials.
+- Payment secrets.
+- Webhook signing secrets.
+- OCPP credentials.
+- Private tokens.
+
+Do not commit secrets to GitHub.
+
+Use environment variables and managed secrets.
+
+Public client configuration must be distinguished from private credentials.
+
+Remember that VITE_ and other frontend-exposed environment variables are visible in the browser bundle.
+
+Do not put secrets in them.
+
+Create a comprehensive .env.example with placeholder values and descriptions.
+
+Do not include real credentials.
+
+## Web security
+
+Configure appropriate security headers.
+
+Consider:
+
+- Content Security Policy.
+- Strict-Transport-Security.
+- X-Content-Type-Options.
+- Referrer-Policy.
+- Permissions-Policy.
+
+Configure allowed origins and trusted domains appropriately.
+
+Avoid unsafe HTML injection.
+
+Avoid unnecessary third-party scripts.
+
+Keep dependencies maintained.
+
+Perform vulnerability checks.
+
+## Privacy
+
+Collect only information that is necessary.
+
+Provide:
+
+- Privacy policy.
+- Terms of service.
+- Location permission explanation.
+- Account deletion process.
+- Data export considerations.
+- Appropriate data retention documentation.
+
+Do not collect precise location in the background unnecessarily.
+
+Do not log passwords, access tokens, payment details, or private personal data.
+
+---
+
+# 19. PERFORMANCE AND LIGHTWEIGHT ENGINEERING
+
+The application must be lightweight, fast, and efficient.
+
+I do not want an application that looks beautiful but becomes slow, consumes excessive memory, or freezes when someone uses the map.
+
+Optimize from the beginning.
+
+## Frontend
+
+- Use route-based code splitting.
+- Lazy-load nonessential modules.
+- Avoid unnecessary dependencies.
+- Use efficient React rendering.
+- Avoid excessive global state.
+- Use server-state caching.
+- Paginate large datasets.
+- Debounce appropriate search requests.
+- Cancel obsolete requests.
+- Optimize images.
+- Use responsive images.
+- Minimize unnecessary animations.
+- Avoid large initial JavaScript bundles.
+
+## Maps
+
+Maps can become expensive.
+
+Optimize them.
+
+- Cluster station markers.
+- Load stations by geographic bounds.
+- Avoid loading the entire world dataset.
+- Cache appropriate search results.
+- Avoid recreating map instances unnecessarily.
+- Use efficient marker rendering.
+- Remove obsolete listeners.
+- Use suitable zoom levels.
+- Avoid unnecessary route recalculation.
+
+## Backend
+
+- Use efficient Firestore queries.
+- Create required indexes.
+- Avoid repeated reads.
+- Avoid unnecessary listeners.
+- Unsubscribe from real-time listeners.
+- Use pagination.
+- Cache appropriate public station information.
+- Use transactions for critical state changes.
+- Avoid unbounded database queries.
+
+## Images
+
+Use appropriately compressed WebP or AVIF where supported.
+
+Do not ship unnecessarily large station photographs.
+
+## Loading experience
+
+Implement:
+
+- Fast initial page rendering.
+- Useful loading skeletons.
+- Progressive loading.
+- Clear empty states.
+- Error recovery.
+- Retry mechanisms.
+
+Do not display fake loading progress.
+
+## Performance targets
+
+Aim for:
+
+- Strong Core Web Vitals.
+- Excellent responsiveness.
+- Fast initial loading.
+- Efficient map interaction.
+- Low memory consumption.
+- Smooth mobile performance.
+
+Use real profiling and Lighthouse measurements.
+
+Do not invent performance scores.
+
+Do not optimize by removing useful functionality.
+
+---
+
+# 20. MOBILE AND RESPONSIVE EXPERIENCE
+
+The application must work exceptionally well on:
+
+- Desktop.
+- Laptop.
+- Tablet.
+- Smartphone.
+
+Design mobile as a first-class experience.
+
+Do not simply shrink desktop dashboards.
+
+For mobile:
+
+- Use a compact navigation system.
+- Use an intuitive map/list interface.
+- Use bottom sheets for station information.
+- Make search easy to access.
+- Provide appropriate touch targets.
+- Keep the charging status visible.
+- Avoid horizontal overflow.
+- Ensure maps remain usable.
+- Optimize large data tables.
+- Provide responsive forms.
+
+Test at multiple viewport sizes.
+
+Pay particular attention to Android devices and ordinary mid-range smartphones.
+
+The application must remain usable with limited bandwidth.
+
+---
+
+# 21. ACCESSIBILITY
+
+Implement proper accessibility.
+
+Include:
+
+- Semantic HTML.
+- Keyboard navigation.
+- Visible focus states.
+- Screen-reader labels.
+- Accessible dialogs.
+- Accessible form validation.
+- Proper color contrast.
+- Reduced-motion support.
+- Descriptive images.
+- Clear error messages.
+- Accessible maps with an equivalent station list.
+
+Never make the map the only way to access station information.
+
+Every important station must also be discoverable through accessible HTML content.
+
+---
+
+# 22. INTERNATIONALIZATION AND KENYA READINESS
+
+Build the platform with international expansion in mind.
+
+Support:
+
+- Multiple currencies.
+- Configurable units.
+- International phone number formats.
+- Time zones.
+- Date formatting.
+- International addresses.
+- Localized number formatting.
+
+Default development settings:
+
+- Currency: KES.
+- Distance: kilometres.
+- Energy: kWh.
+- Power: kW.
+- Temperature: Celsius.
+
+Prepare for:
+
+- M-Pesa.
+- International payment providers.
+- Local charging networks.
+- Different connector standards.
+- Different tax and pricing structures.
+
+Do not hardcode country-specific business logic throughout the application.
+
+Centralize regional settings.
+
+Make internationalization straightforward to extend.
+
+---
+
+# 23. DESIGN SYSTEM AND INTERFACE PAGES
+
+Create all major application interfaces.
+
+## Public pages
+
+- Landing page.
+- Charging station discovery.
+- Station details.
+- Route planner.
+- Pricing information.
+- About.
+- Contact.
+- Sign up.
+- Login.
+- Password recovery.
+- Privacy policy.
+- Terms of service.
+
+## Driver pages
+
+- Driver dashboard.
+- My vehicles.
+- Saved stations.
+- Charging history.
+- Reservations.
+- Charging sessions.
+- Notifications.
+- Account settings.
+
+## Operator pages
+
+- Operator dashboard.
+- Station management.
+- EVSE management.
+- Connector management.
+- Tariff management.
+- Charging sessions.
+- Operational monitoring.
+- Reports.
+- Organization settings.
+
+## Admin pages
+
+- Administration overview.
+- User management.
+- Station approvals.
+- Operator management.
+- Integration status.
+- Audit logs.
+- Platform configuration.
+
+All pages must be implemented.
+
+Do not create empty routes that simply display headings.
+
+If an integration is unavailable, provide a meaningful setup or unavailable state.
+
+---
+
+# 24. LANDING PAGE
+
+Create a beautiful commercial-quality landing page.
+
+It should explain the value of VOLTERRA immediately.
+
+Possible hero message:
+
+**Find power. Keep moving.**
+
+Supporting text:
+
+Discover compatible EV charging stations, compare charging options, and plan your next journey with confidence.
+
+Primary action:
+
+Find charging stations.
+
+Secondary action:
+
+Plan a journey.
+
+Include:
+
+- A polished hero section.
+- An interactive or illustrative map preview.
+- Key platform capabilities.
+- Charging discovery explanation.
+- Journey-planning demonstration.
+- Operator platform information.
+- A clear call to action.
+- Professional footer.
+
+Avoid a generic SaaS template.
+
+Do not overuse text.
+
+Use meaningful visuals.
+
+Ensure the main application remains accessible without requiring an account for basic station discovery.
+
+---
+
+# 25. API AND EXTERNAL SERVICE REQUIREMENTS
+
+Before finalizing the integration architecture, identify every feature that genuinely needs an external service.
+
+Prepare an API requirements table in the README.
+
+Consider:
+
+| Capability | Potential provider |
+|---|---|
+| Map rendering | MapLibre / map tile provider |
+| Geocoding | Configurable geocoding provider |
+| Road routing | Configurable routing provider |
+| Authentication | Firebase Authentication |
+| Database | Cloud Firestore |
+| File storage | Firebase Storage |
+| Payments | M-Pesa Daraja / Stripe where supported |
+| Notifications | Firebase Cloud Messaging |
+| Charging networks | OCPI-compatible providers |
+| Hardware communication | OCPP-compatible service |
+| Email | Configurable email provider |
+
+Do not assume every provider is available or free.
+
+Identify:
+
+- Which services have free tiers.
+- Which services require billing.
+- Which require account registration.
+- Which require approval.
+- Which require credentials.
+- Which require additional infrastructure.
+
+**If you need any API key, API credentials, external service, account, or provider decision from me, ask me clearly and specifically.**
+
+However, do not stop implementation while waiting.
+
+Build the integration adapters, environment configuration, interfaces, validation, and development fallbacks first.
+
+Do not invent API keys.
+
+Do not pretend to connect to a service without credentials.
+
+Do not hardcode external provider endpoints throughout the application.
+
+Centralize integrations.
+
+Provide clear setup instructions.
+
+---
+
+# 26. NO HARDCODING
+
+This is a strict requirement.
+
+Do not hardcode application-specific values throughout the codebase.
+
+Avoid hardcoded:
+
+- API keys.
+- Secrets.
+- Station information.
+- User information.
+- Vehicle information.
+- Prices.
+- Currency conversion rates.
+- User roles.
+- Admin permissions.
+- Addresses.
+- Coordinates.
+- Operating hours.
+- Charging availability.
+- Provider credentials.
+- Payment statuses.
+- Business rules.
+
+Use:
+
+- Environment variables.
+- Centralized configuration.
+- Database records.
+- Typed data models.
+- Seed scripts.
+- Backend validation.
+- Provider adapters.
+
+There is an important distinction between legitimate defaults and bad hardcoding.
+
+Static design tokens, fixed application labels, supported connector standards, and documented system defaults are acceptable.
+
+Business data and sensitive configuration must be managed properly.
+
+Do not hardcode administrator privileges into frontend code.
+
+Do not hardcode demonstration data into production business logic.
+
+Make the application maintainable and configurable.
+
+---
+
+# 27. ERROR HANDLING
+
+Implement comprehensive error handling.
+
+Handle:
+
+- Failed authentication.
+- Database errors.
+- Missing data.
+- Invalid requests.
+- Map loading failures.
+- Routing failures.
+- Location permission denial.
+- External API failures.
+- Payment failures.
+- Webhook verification failures.
+- Charging provider disconnections.
+- File upload failures.
+- Network interruptions.
+- Expired sessions.
+- Unauthorized access.
+- Unsupported devices.
+
+Use appropriate error boundaries.
+
+Provide clear user-facing messages.
+
+Keep detailed diagnostics server-side without exposing sensitive information.
+
+Provide retry mechanisms where appropriate.
+
+Never silently ignore important errors.
+
+Never show raw stack traces to ordinary users.
+
+---
+
+# 28. TESTING AND VERIFICATION
+
+Do not simply write code and assume it works.
+
+Test the entire project.
+
+Use:
+
+- Vitest.
+- React Testing Library.
+- Playwright.
+- Firebase Emulator Suite where applicable.
+- ESLint.
+- TypeScript.
+
+Test the following.
+
+## Authentication
+
+- Registration.
+- Login.
+- Logout.
+- Password reset.
+- Session restoration.
+- Protected routes.
+- Role restrictions.
+
+## Driver experience
+
+- Station discovery.
+- Search.
+- Filters.
+- Map markers.
+- Station details.
+- Vehicle management.
+- Cost calculation.
+- Route planning.
+- Saved stations.
+- Reservations.
+- Charging history.
+
+## Operator experience
+
+- Station creation.
+- Station editing.
+- Connector management.
+- Tariff management.
+- Permission enforcement.
+- Dashboard data.
+
+## Administration
+
+- User permissions.
+- Station approval.
+- Operator management.
+- Audit logging.
+- Restricted actions.
+
+## Integrations
+
+- Missing API credentials.
+- Invalid responses.
+- Network failures.
+- Webhook verification.
+- Provider disconnections.
+- Development simulation.
+
+## Security
+
+- Unauthorized database reads.
+- Unauthorized writes.
+- Cross-user access.
+- Role escalation attempts.
+- Invalid input.
+- Exposed secrets.
+- Insecure file uploads.
+
+## Deployment
+
+- Production build.
+- Direct URL access.
+- Asset loading.
+- Environment configuration.
+- Vercel compatibility.
+- Netlify compatibility.
+
+Run all relevant checks.
+
+Fix errors before declaring completion.
+
+Do not disable tests to make them pass.
+
+Do not suppress warnings without justification.
+
+Do not claim that a feature works unless it has actually been tested.
+
+---
+
+# 29. GITHUB AND CODE QUALITY
+
+The code must be suitable for a professional public GitHub repository.
+
+Write clean, understandable, production-oriented code.
+
+Use:
+
+- Descriptive names.
+- Small reusable components.
+- Clear types.
+- Consistent formatting.
+- Proper error handling.
+- Sensible abstractions.
+- Comments for genuinely complex logic.
+- Separation of concerns.
+
+Avoid:
+
+- Giant components.
+- Duplicated code.
+- Unnecessary dependencies.
+- Unnecessary packages.
+- Unexplained magic numbers.
+- Excessive nested conditions.
+- Insecure shortcuts.
+- Placeholder implementations disguised as complete features.
+- Unused files.
+- Dead code.
+- Debugging statements in production.
+
+Include:
+
+1. README.md
+2. .gitignore
+3. LICENSE
+
+Also include:
+
+- .env.example.
+- package.json.
+- Appropriate deployment configuration.
+- Database security rules.
+- Firestore indexes.
+- Backend source code.
+- Seed scripts.
+- Tests.
+
+Never include .env files containing actual credentials.
+
+The repository should be clean and ready to push to GitHub.
+
+---
+
+# 30. EXTREMELY DETAILED README
+
+Write a comprehensive README.
+
+Do not produce a short generic README.
+
+It must explain the project as if a new developer has never seen it before.
+
+Include:
+
+1. Project introduction.
+2. Product vision.
+3. Main capabilities.
+4. Screenshots section with clear placeholders if screenshots are not yet available.
+5. Technology stack.
+6. Architecture overview.
+7. Complete folder structure.
+8. Prerequisites.
+9. Installation instructions.
+10. VS Code setup.
+11. Windows setup.
+12. Environment variables.
+13. Firebase project creation.
+14. Firebase Authentication configuration.
+15. Firestore setup.
+16. Firebase Storage setup.
+17. Cloud Functions setup.
+18. Security Rules deployment.
+19. Firestore index deployment.
+20. Development seed data.
+21. Running locally.
+22. Running tests.
+23. Building for production.
+24. Vercel deployment.
+25. Netlify deployment.
+26. Backend deployment.
+27. External API setup.
+28. M-Pesa integration instructions.
+29. Map provider configuration.
+30. OCPI integration architecture.
+31. OCPP service architecture.
+32. Troubleshooting.
+33. Security considerations.
+34. Performance considerations.
+35. Contribution guidelines.
+36. License.
+
+Provide actual commands that match the generated project.
+
+Do not invent commands or describe scripts that do not exist.
+
+Explain exactly where environment variables belong.
+
+Make setup understandable for someone working in VS Code on Windows.
+
+---
+
+# 31. LOCAL DEVELOPMENT EXPERIENCE
+
+This is extremely important.
+
+I want to be able to open the generated project in Visual Studio Code and start working immediately.
+
+The default development experience should be straightforward.
+
+Provide a simple process such as:
+
+1. Install Node.js LTS.
+2. Open the project folder in VS Code.
+3. Open the terminal.
+4. Install dependencies.
+5. Copy .env.example to .env.local.
+6. Configure required public Firebase settings where needed.
+7. Start the development server.
+
+Use commands that actually match the generated project.
+
+For example:
+
+npm install
+
+npm run dev
+
+The application should start even when optional integrations have not been configured.
+
+Where Firebase configuration is missing, provide an explicit setup message or a clearly labeled local demonstration mode.
+
+Do not make the entire application crash because an optional payment or routing API key is absent.
+
+Make local development predictable.
+
+Do not require me to manually repair generated files before running the application.
+
+---
+
+# 32. DEPLOYMENT TO VERCEL AND NETLIFY
+
+Prepare the project for both deployment platforms.
+
+## Vercel
+
+Provide:
+
+- Correct build command.
+- Correct output directory.
+- Environment variable instructions.
+- SPA routing configuration where necessary.
+- Appropriate security headers.
+- Asset caching.
+- Production configuration.
+
+## Netlify
+
+Provide:
+
+- Correct build command.
+- Correct publish directory.
+- SPA redirect configuration where necessary.
+- Environment variable instructions.
+- Appropriate security headers.
+- Production configuration.
+
+## Backend
+
+Clearly document how to deploy Firebase services separately.
+
+Do not assume deploying the frontend automatically deploys Cloud Functions or database rules.
+
+Provide a clear deployment checklist.
+
+Ensure production builds do not depend on development-only services.
+
+Test the actual production build locally.
+
+---
+
+# 33. ADDITIONAL FEATURES THAT WOULD MAKE THE PRODUCT EXCEPTIONAL
+
+Where practical and architecturally justified, implement:
+
+## Smart station recommendations
+
+Recommend stations based on:
+
+- Distance.
+- Vehicle compatibility.
+- Charging power.
+- Price.
+- Availability freshness.
+- User preferences.
+
+Clearly explain why a station is recommended.
+
+## Charging cost comparison
+
+Allow users to compare multiple nearby stations.
+
+Compare:
+
+- Estimated cost.
+- Charging power.
+- Connector compatibility.
+- Distance.
+- Availability.
+
+## Station reporting
+
+Allow drivers to report:
+
+- Incorrect station information.
+- Broken connectors.
+- Incorrect pricing.
+- Access problems.
+- Missing amenities.
+
+Reports should enter an appropriate review workflow.
+
+## Charging analytics
+
+Provide drivers with:
+
+- Total energy charged.
+- Charging sessions.
+- Charging expenditure.
+- Average charging cost.
+- Charging frequency.
+
+Only display metrics derived from actual or explicitly labeled demonstration records.
+
+## Saved journeys
+
+Allow drivers to save frequently used routes.
+
+## Favorites
+
+Allow drivers to save preferred stations.
+
+## PWA capabilities
+
+Prepare an installable Progressive Web App.
+
+Include:
+
+- Web app manifest.
+- Suitable icons.
+- Offline fallback.
+- Service worker.
+- Carefully selected caching.
+
+Do not cache private user information or sensitive payment information indiscriminately.
+
+Do not show stale charger availability as current when offline.
+
+---
+
+# 34. REQUIRED IMPLEMENTATION QUALITY
+
+I want the most complete implementation that can reasonably be delivered with the available tools and environment.
+
+Do not build only the landing page.
+
+Do not build only the dashboard.
+
+Do not build only the map.
+
+Build the entire application.
+
+Do not leave important routes unfinished.
+
+Do not leave buttons without actions.
+
+Do not leave forms without validation.
+
+Do not create fake authentication.
+
+Do not create fake payment processing.
+
+Do not pretend to have live station data.
+
+Do not pretend to communicate with physical chargers.
+
+Where genuine external integration is impossible without credentials or hardware, implement the complete integration-ready architecture and clearly mark the feature's activation requirements.
+
+I would rather have a properly designed integration boundary than a fake implementation.
+
+The application must be functional immediately in development mode using clearly labeled sample data.
+
+The code must be:
+
+- Clean.
+- Pure where practical.
+- Strongly typed.
+- Lightweight.
+- Secure.
+- Maintainable.
+- Efficient.
+- Well organized.
+- Easy to extend.
+- Easy to deploy.
+
+Use appropriate modern React patterns.
+
+Use proper backend architecture.
+
+Use database transactions for operations that require atomicity.
+
+Use server-side validation for sensitive actions.
+
+Use meaningful loading, empty, success, and failure states.
+
+Never sacrifice security or reliability to make a demonstration look impressive.
+
+---
+
+# 35. FINAL EXECUTION INSTRUCTION — BUILD EVERYTHING
+
+Now begin building VOLTERRA.
+
+I want you to:
+
+1. Think deeply about the complete product.
+2. Establish the strongest practical architecture.
+3. Identify genuine external API requirements.
+4. Design the entire application.
+5. Generate the complete folder and file structure.
+6. Implement the frontend.
+7. Implement the backend.
+8. Implement the database schema.
+9. Implement authentication.
+10. Implement role-based access.
+11. Implement the charging station system.
+12. Implement interactive maps.
+13. Implement station discovery.
+14. Implement vehicle management.
+15. Implement charging calculations.
+16. Implement route planning.
+17. Implement reservations where supported.
+18. Implement charging-session architecture.
+19. Implement operator dashboards.
+20. Implement administration.
+21. Implement development demonstration data.
+22. Implement security rules.
+23. Implement tests.
+24. Implement deployment configurations.
+25. Write the complete README.
+26. Inspect the generated code.
+27. Run the available checks.
+28. Fix discovered errors.
+29. Optimize the application.
+30. Prepare the finished project for local use, GitHub, Vercel, and Netlify.
+
+Do not stop after the first successful build.
+
+A successful build does not mean the product is complete.
+
+Inspect the actual application and verify its important user journeys.
+
+Use your best judgment to resolve ordinary technical decisions.
+
+If an external API or account is absolutely required, ask me specifically for the missing information while continuing everything else that does not depend on it.
+
+Do not invent credentials or use fake secrets.
+
+Do not generate incomplete files and expect me to guess the missing code.
+
+If you modify a file, preserve existing working functionality.
+
+Do not delete working features to simplify implementation.
+
+Do not create an unnecessarily complicated project.
+
+Make every architectural decision serve the product.
+
+## THE ULTIMATE STANDARD
+
+I want VOLTERRA to feel like a real electric vehicle charging technology company has invested in building its digital platform.
+
+It should be visually exceptional, technically sound, secure, fast, intuitive, and commercially credible.
+
+It should demonstrate serious full-stack engineering capabilities.
+
+It should be a project I can confidently showcase to potential clients, developers, employers, and collaborators.
+
+Build something that is impressive not merely because it looks good, but because its features genuinely work and its architecture makes sense.
+
+**Take your time. Think carefully. Implement completely. Test repeatedly. Optimize intelligently. Secure everything. Document everything.**
+
+**Build the entire product now, using this one prompt, without waiting for me to approve individual development phases.**
+
+Do not compromise on quality.
+
+Do not pretend.
+
+Do not take shortcuts that create future problems.
+
+Deliver the best complete and working implementation you can achieve with the available tools.
